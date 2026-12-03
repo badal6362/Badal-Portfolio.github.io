@@ -9,11 +9,14 @@ const state = {
   language: "All",
   search: "",
   sort: "recent",
+  view: "grid",
   activeRepo: null,
 };
 
 const els = {
   repoGrid: document.getElementById("repo-grid"),
+  repoTableWrap: document.getElementById("repo-table-wrap"),
+  repoTableBody: document.getElementById("repo-table-body"),
   emptyState: document.getElementById("empty-state"),
   resultsLive: document.getElementById("results-live"),
   searchInput: document.getElementById("repo-search"),
@@ -27,9 +30,12 @@ const els = {
   themeToggle: document.getElementById("theme-toggle"),
   heroLangBar: document.getElementById("hero-lang-bar"),
   heroLangLegend: document.getElementById("hero-lang-legend"),
+  totalKbLabel: document.getElementById("total-kb-label"),
   statStarred: document.getElementById("stat-starred"),
   statPublic: document.getElementById("stat-public"),
   statLanguages: document.getElementById("stat-languages"),
+  copyEmailBtn: document.getElementById("copy-email-btn"),
+  viewButtons: document.querySelectorAll(".view-btn"),
   dialog: document.getElementById("repo-dialog"),
   dialogTitle: document.getElementById("dialog-title"),
   dialogSlug: document.getElementById("dialog-slug"),
@@ -44,13 +50,17 @@ const els = {
   dialogCloseBtn: document.getElementById("dialog-close-btn"),
   dialogDismissBtn: document.getElementById("dialog-dismiss-btn"),
   copyCloneBtn: document.getElementById("copy-clone-btn"),
-  copyEmailBtn: document.getElementById("copy-email-btn"),
+  cmdDialog: document.getElementById("cmd-dialog"),
+  openCmdBtn: document.getElementById("open-cmd-btn"),
+  cmdInput: document.getElementById("cmd-input"),
+  cmdResults: document.getElementById("cmd-results"),
+  cmdCloseBtn: document.getElementById("cmd-close-btn"),
   toastRegion: document.getElementById("toast-region"),
 };
 
-function formatRelativeDate(isoDate) {
+function formatDate(isoDate) {
   const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) return "Recently";
+  if (Number.isNaN(date.getTime())) return "Recent";
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
@@ -64,6 +74,7 @@ function getRepoBytes(repo) {
 
 function formatCodeSize(bytes) {
   if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   return `${Math.round(bytes / 1024)} KB`;
 }
 
@@ -78,9 +89,7 @@ function showToast(message) {
   toast.className = "toast";
   toast.textContent = message;
   els.toastRegion.appendChild(toast);
-  setTimeout(() => {
-    toast.remove();
-  }, 2600);
+  setTimeout(() => toast.remove(), 2400);
 }
 
 /* ---------- Language Aggregations ---------- */
@@ -127,14 +136,15 @@ function renderLangBar(barEl, legendEl, breakdown) {
 function renderTelemetry() {
   const breakdown = computeLanguageTotals(state.repos);
   renderLangBar(els.heroLangBar, els.heroLangLegend, breakdown);
+  const totalBytes = state.repos.reduce((sum, r) => sum + getRepoBytes(r), 0);
+  els.totalKbLabel.textContent = formatCodeSize(totalBytes);
   els.statStarred.textContent = String(state.repos.length);
   els.statPublic.textContent = String(state.user.public_repos ?? 15);
-
   const primaryLanguages = new Set(state.repos.map((r) => r.language).filter(Boolean));
   els.statLanguages.textContent = String(primaryLanguages.size);
 }
 
-/* ---------- Filters ---------- */
+/* ---------- Filters & Sorting ---------- */
 function renderLanguageFilters() {
   const langs = ["All", ...new Set(state.repos.map((r) => r.language).filter(Boolean))];
   els.languageFilters.innerHTML = langs
@@ -148,7 +158,7 @@ function renderLanguageFilters() {
       return `
         <button
           type="button"
-          class="filter-chip ${active ? "is-active" : ""}"
+          class="chip ${active ? "is-active" : ""}"
           data-lang="${escapeHtml(lang)}"
           aria-pressed="${active}"
         >
@@ -163,8 +173,7 @@ function renderLanguageFilters() {
 function syncDomainButtons() {
   const domainButtons = els.domainFilters.querySelectorAll("[data-domain]");
   domainButtons.forEach((btn) => {
-    const isAll = btn.dataset.domain === "All";
-    if (isAll) {
+    if (btn.dataset.domain === "All") {
       btn.textContent = `All (${state.repos.length})`;
     }
     const active = btn.dataset.domain === state.domain;
@@ -179,7 +188,7 @@ function syncDomainButtons() {
     const count = state.repos.filter((r) => r.domain === domain).length;
     const countEl = card.querySelector("[data-count-for]");
     if (countEl) {
-      countEl.textContent = `${count} ${count === 1 ? "repo" : "repos"}`;
+      countEl.textContent = String(count);
     }
   });
 }
@@ -212,42 +221,45 @@ function getFilteredRepos() {
   });
 }
 
-/* ---------- Card Rendering ---------- */
+/* ---------- Grid & Table Rendering ---------- */
 function renderRepos() {
   const visible = getFilteredRepos();
-  els.resultsLive.textContent = `Showing ${visible.length} of ${state.repos.length} starred repositories`;
+  els.resultsLive.textContent = `Showing ${visible.length} of ${state.repos.length} repositories`;
 
   if (visible.length === 0) {
-    els.repoGrid.innerHTML = "";
+    els.repoGrid.hidden = true;
+    els.repoTableWrap.hidden = true;
     els.emptyState.hidden = false;
     return;
   }
 
   els.emptyState.hidden = true;
+  els.repoGrid.hidden = state.view !== "grid";
+  els.repoTableWrap.hidden = state.view !== "table";
 
   els.repoGrid.innerHTML = visible
     .map((repo, index) => {
+      const idxLabel = String(index + 1).padStart(2, "0");
       const langColor = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
-      const accent = repo.accent || "cyan";
       const sizeLabel = formatCodeSize(getRepoBytes(repo));
       const stackHtml = (repo.stack || [])
         .slice(0, 4)
-        .map((item) => `<li class="stack-pill">${escapeHtml(item)}</li>`)
+        .map((item) => `<li class="stack-tag">${escapeHtml(item)}</li>`)
         .join("");
-      const miniFlow = (repo.pipeline || [])
+      const flowHtml = (repo.pipeline || [])
         .slice(0, 3)
-        .map((step) => `<span>${escapeHtml(step)}</span>`)
-        .join('<span class="pipe-arrow" aria-hidden="true">→</span>');
+        .map((step) => `<span class="arch-node">${escapeHtml(step)}</span>`)
+        .join('<span class="arch-arrow" aria-hidden="true">→</span>');
 
       return `
-        <article class="repo-card" data-accent="${escapeHtml(accent)}" style="animation-delay: ${Math.min(index * 45, 320)}ms;">
-          <div class="card-banner">
-            <span class="domain-tag">${escapeHtml(repo.domain)}</span>
-            <span class="star-badge" aria-label="${repo.stars} GitHub stars">
+        <article class="repo-card">
+          <div class="repo-card-top">
+            <span class="repo-index">${idxLabel} · <span class="repo-domain-label">${escapeHtml(repo.domain)}</span></span>
+            <span class="star-count" aria-label="${repo.stars} stars">
               <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
                 <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
               </svg>
-              <span>Starred (${repo.stars})</span>
+              <span>${repo.stars}</span>
             </span>
           </div>
 
@@ -257,26 +269,26 @@ function renderRepos() {
                 ${escapeHtml(repo.name)}
               </a>
             </h3>
-            <div class="repo-meta-line">
+            <div class="repo-meta">
               <span class="repo-lang">
                 <span class="lang-dot" style="background-color: ${langColor};" aria-hidden="true"></span>
                 <span>${escapeHtml(repo.language || "Multi-stack")}</span>
               </span>
-              <span>Updated ${escapeHtml(formatRelativeDate(repo.updated_at))}</span>
+              <span>${escapeHtml(formatDate(repo.updated_at))}</span>
               <span class="repo-size">${escapeHtml(sizeLabel)}</span>
             </div>
           </header>
 
           <div class="repo-body">
             <p class="repo-tagline">${escapeHtml(repo.tagline)}</p>
-            ${miniFlow ? `<div class="mini-pipeline" aria-label="Architecture flow">${miniFlow}</div>` : ""}
-            <ul class="stack-list" aria-label="Technologies used">${stackHtml}</ul>
+            ${flowHtml ? `<div class="arch-flow" aria-label="Architecture pipeline">${flowHtml}</div>` : ""}
+            <ul class="stack-row" aria-label="Tech stack">${stackHtml}</ul>
           </div>
 
           <footer>
             <button
               type="button"
-              class="btn btn-secondary btn-sm inspect-btn"
+              class="btn btn-subtle btn-sm inspect-btn"
               data-repo-name="${escapeHtml(repo.name)}"
             >
               Inspect Architecture
@@ -285,16 +297,49 @@ function renderRepos() {
               href="${escapeHtml(repo.html_url)}"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn-ghost btn-sm"
-              aria-label="Open ${escapeHtml(repo.name)} on GitHub"
+              class="btn btn-outline btn-sm"
+              aria-label="Open ${escapeHtml(repo.name)} source on GitHub"
             >
-              <span>GitHub</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <span>Source</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
               </svg>
             </a>
           </footer>
         </article>
+      `;
+    })
+    .join("");
+
+  els.repoTableBody.innerHTML = visible
+    .map((repo) => {
+      const langColor = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
+      const sizeLabel = formatCodeSize(getRepoBytes(repo));
+      return `
+        <tr>
+          <td>
+            <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="table-repo-name">
+              ${escapeHtml(repo.name)}
+            </a>
+            <span class="table-repo-desc">${escapeHtml(repo.tagline)}</span>
+          </td>
+          <td class="mono-muted">${escapeHtml(repo.domain)}</td>
+          <td>
+            <span class="repo-lang">
+              <span class="lang-dot" style="background-color: ${langColor};" aria-hidden="true"></span>
+              <span>${escapeHtml(repo.language || "Multi")}</span>
+            </span>
+          </td>
+          <td class="mono-muted">${escapeHtml((repo.stack || []).slice(0, 3).join(", "))}</td>
+          <td class="mono-muted">${escapeHtml(sizeLabel)}</td>
+          <td class="mono-muted">${escapeHtml(formatDate(repo.updated_at))}</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="btn btn-subtle btn-sm inspect-btn" data-repo-name="${escapeHtml(repo.name)}">Inspect</button>
+              <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub</a>
+            </div>
+          </td>
+        </tr>
       `;
     })
     .join("");
@@ -307,15 +352,15 @@ function openRepoModal(repoName) {
 
   state.activeRepo = repo;
   els.dialogTitle.textContent = repo.name;
-  els.dialogSlug.textContent = `${repo.full_name} · Updated ${formatRelativeDate(repo.updated_at)}`;
+  els.dialogSlug.textContent = `${repo.full_name} · ${formatCodeSize(getRepoBytes(repo))} · Updated ${formatDate(repo.updated_at)}`;
   els.dialogSummary.textContent = repo.summary;
 
   els.dialogBadges.innerHTML = `
-    <span class="domain-tag">${escapeHtml(repo.domain)}</span>
-    <span class="star-badge">★ ${repo.stars} Star</span>
+    <span class="repo-domain-label">${escapeHtml(repo.domain)}</span>
+    <span class="mono-muted">· ★ ${repo.stars} Starred</span>
   `;
 
-  els.dialogPipeline.innerHTML = (repo.pipeline || ["Client", "Service Layer", "Data Store"])
+  els.dialogPipeline.innerHTML = (repo.pipeline || ["Client", "Service", "Database"])
     .map((step) => `<li>${escapeHtml(step)}</li>`)
     .join("");
 
@@ -332,8 +377,55 @@ function openRepoModal(repoName) {
   els.dialog.showModal();
 }
 
-/* Fallback light-dismiss for browsers without <dialog closedby="any"> */
-function setupDialogDismissFallback() {
+/* ---------- Command Palette ---------- */
+function renderCmdResults(query) {
+  const q = query.trim().toLowerCase();
+  const repoActions = state.repos.map((r) => ({
+    label: r.name,
+    sub: `${r.domain} · ${r.language}`,
+    action: () => openRepoModal(r.name),
+  }));
+
+  const utilityActions = [
+    { label: "Copy Email: badalkumar6362@gmail.com", sub: "Contact", action: copyEmail },
+    { label: "Sync Live from GitHub API", sub: "Action", action: syncFromGitHub },
+    { label: "Toggle Light / Dark Theme", sub: "Appearance", action: toggleTheme },
+    {
+      label: state.view === "grid" ? "Switch to Index Table View" : "Switch to Grid View",
+      sub: "Layout",
+      action: () => setView(state.view === "grid" ? "table" : "grid"),
+    },
+  ];
+
+  const all = [...repoActions, ...utilityActions].filter((item) =>
+    !q ? true : `${item.label} ${item.sub}`.toLowerCase().includes(q)
+  );
+
+  els.cmdResults.innerHTML = all
+    .map(
+      (item, i) => `
+      <li role="option" aria-selected="false">
+        <button type="button" class="cmd-item" data-cmd-idx="${i}">
+          <span>${escapeHtml(item.label)}</span>
+          <span class="cmd-item-sub">${escapeHtml(item.sub)}</span>
+        </button>
+      </li>
+    `
+    )
+    .join("");
+
+  els.cmdResults._items = all;
+}
+
+function openCmdPalette() {
+  els.cmdInput.value = "";
+  renderCmdResults("");
+  els.cmdDialog.showModal();
+  els.cmdInput.focus();
+}
+
+/* ---------- Fallback Light-Dismiss for Dialogs ---------- */
+function setupDialogDismissFallback(dialogEl) {
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     const isOutside = (event, dialog) => {
       const rect = dialog.getBoundingClientRect();
@@ -346,31 +438,29 @@ function setupDialogDismissFallback() {
     };
 
     let pressedOutside = false;
-    els.dialog.addEventListener("pointerdown", (event) => {
-      pressedOutside = isOutside(event, els.dialog);
+    dialogEl.addEventListener("pointerdown", (event) => {
+      pressedOutside = isOutside(event, dialogEl);
     });
-    els.dialog.addEventListener("pointerup", (event) => {
-      if (pressedOutside && isOutside(event, els.dialog)) {
-        els.dialog.close();
+    dialogEl.addEventListener("pointerup", (event) => {
+      if (pressedOutside && isOutside(event, dialogEl)) {
+        dialogEl.close();
       }
     });
   }
 
-  els.dialog.addEventListener("close", () => {
-    els.dialog.returnValue = "";
+  dialogEl.addEventListener("close", () => {
+    dialogEl.returnValue = "";
   });
 }
 
-/* ---------- Theme Toggle (System / Light / Dark) ---------- */
+/* ---------- Theme Toggle ---------- */
 function getSystemScheme() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function getRenderedScheme() {
   const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta?.content === "light" || meta?.content === "dark") {
-    return meta.content;
-  }
+  if (meta?.content === "light" || meta?.content === "dark") return meta.content;
   return getSystemScheme();
 }
 
@@ -379,38 +469,41 @@ function applyThemeOverride(value) {
   if (!meta) return;
   meta.content = value ?? "light dark";
   try {
-    if (value) {
-      localStorage.setItem("color-scheme", value);
-    } else {
-      localStorage.removeItem("color-scheme");
-    }
-  } catch (_) {
-    // Ignore storage restriction errors.
+    if (value) localStorage.setItem("color-scheme", value);
+    else localStorage.removeItem("color-scheme");
+  } catch (_) {}
+}
+
+function toggleTheme() {
+  const current = getRenderedScheme();
+  const target = current === "dark" ? "light" : "dark";
+  const system = getSystemScheme();
+  if (target === system) {
+    applyThemeOverride(null);
+    showToast(`Theme synced to system (${system})`);
+  } else {
+    applyThemeOverride(target);
+    showToast(`Theme set to ${target}`);
   }
 }
 
-function initThemeToggle() {
-  els.themeToggle.addEventListener("click", () => {
-    const current = getRenderedScheme();
-    const target = current === "dark" ? "light" : "dark";
-    const system = getSystemScheme();
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(GITHUB_USER.email);
+    showToast("Copied badalkumar6362@gmail.com");
+  } catch (_) {
+    showToast("Copy failed — badalkumar6362@gmail.com");
+  }
+}
 
-    if (target === system) {
-      applyThemeOverride(null);
-      showToast(`Theme synced to system (${system})`);
-    } else {
-      applyThemeOverride(target);
-      showToast(`Switched to ${target} theme`);
-    }
+function setView(viewName) {
+  state.view = viewName;
+  els.viewButtons.forEach((btn) => {
+    const active = btn.dataset.view === viewName;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
-
-  window.addEventListener("storage", (event) => {
-    if (event.key === "color-scheme") {
-      const val = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "light dark";
-      const meta = document.querySelector('meta[name="color-scheme"]');
-      if (meta) meta.content = val;
-    }
-  });
+  renderRepos();
 }
 
 /* ---------- Live GitHub Sync ---------- */
@@ -438,16 +531,13 @@ function mergeLiveStarredRepos(liveList) {
       stars: gh.stargazers_count ?? 1,
       forks: gh.forks_count ?? 0,
       updated_at: gh.updated_at,
-      tagline: gh.description || `Starred GitHub repository by ${gh.owner?.login || "badal6362"}.`,
-      summary:
-        gh.description ||
-        `Starred GitHub repository (${gh.full_name}) synced live from GitHub API.`,
+      tagline: gh.description || `Starred GitHub repository (${gh.full_name}).`,
+      summary: gh.description || `Starred GitHub repository (${gh.full_name}) synced live from GitHub API.`,
       stack: [gh.language, ...(gh.topics || [])].filter(Boolean).slice(0, 5),
-      pipeline: ["GitHub Repository", "Source Modules", "Production Build"],
+      pipeline: ["GitHub Repository", "Source Modules", "Build"],
       highlights: [
         `Live-synced from GitHub (${gh.full_name}).`,
         `Primary language: ${gh.language || "Multi-language"}.`,
-        `Stars: ${gh.stargazers_count ?? 1} · Forks: ${gh.forks_count ?? 0}.`,
       ],
     };
   });
@@ -456,20 +546,17 @@ function mergeLiveStarredRepos(liveList) {
 async function syncFromGitHub() {
   els.syncBtn.classList.add("is-spinning");
   els.syncBtn.disabled = true;
-  els.syncStatus.textContent = "Syncing live starred repositories from GitHub API...";
+  els.syncStatus.textContent = "gh api users/badal6362/starred # fetching...";
 
   try {
     const [userRes, starredRes] = await Promise.all([
       fetch(`https://api.github.com/users/${GITHUB_USER.login}`),
       fetch(`https://api.github.com/users/${GITHUB_USER.login}/starred?per_page=100`),
     ]);
-
-    if (!userRes.ok || !starredRes.ok) {
-      throw new Error(`GitHub API returned ${starredRes.status}`);
-    }
+    if (!userRes.ok || !starredRes.ok) throw new Error(`HTTP ${starredRes.status}`);
 
     const [userData, starredData] = await Promise.all([userRes.json(), starredRes.json()]);
-    state.user = { ...state.user, ...userData };
+    state.user = { ...state.user, ...userData, avatar_url: GITHUB_USER.avatar_url };
     state.repos = mergeLiveStarredRepos(starredData);
 
     try {
@@ -477,21 +564,18 @@ async function syncFromGitHub() {
         STORAGE_CACHE_KEY,
         JSON.stringify({ timestamp: Date.now(), user: state.user, repos: state.repos })
       );
-    } catch (_) {
-      // Ignore cache write errors.
-    }
+    } catch (_) {}
 
     renderTelemetry();
     renderLanguageFilters();
     syncDomainButtons();
     renderRepos();
 
-    const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    els.syncStatus.textContent = `Live synced ${state.repos.length} starred repos from GitHub at ${nowTime}.`;
+    els.syncStatus.textContent = `gh api users/badal6362/starred # ${state.repos.length} repositories synced`;
     showToast(`Synced ${state.repos.length} starred repositories`);
-  } catch (err) {
-    els.syncStatus.textContent = `Using verified snapshot (${state.repos.length} starred repos · GitHub API unavailable).`;
-    showToast("GitHub rate limit or offline — showing verified snapshot");
+  } catch (_) {
+    els.syncStatus.textContent = `gh api users/badal6362/starred # cached snapshot (${state.repos.length} repos)`;
+    showToast("GitHub API unavailable — using verified snapshot");
   } finally {
     els.syncBtn.classList.remove("is-spinning");
     els.syncBtn.disabled = false;
@@ -506,12 +590,16 @@ function bindEvents() {
     searchTimer = setTimeout(() => {
       state.search = els.searchInput.value;
       renderRepos();
-    }, 120);
+    }, 100);
   });
 
   els.sortSelect.addEventListener("change", () => {
     state.sort = els.sortSelect.value;
     renderRepos();
+  });
+
+  els.viewButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setView(btn.dataset.view));
   });
 
   els.domainFilters.addEventListener("click", (event) => {
@@ -529,7 +617,7 @@ function bindEvents() {
     state.domain = state.domain === chosen ? "All" : chosen;
     syncDomainButtons();
     renderRepos();
-    document.getElementById("showcase")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("repositories")?.scrollIntoView({ behavior: "smooth" });
   });
 
   els.languageFilters.addEventListener("click", (event) => {
@@ -550,50 +638,62 @@ function bindEvents() {
     renderRepos();
   });
 
-  els.repoGrid.addEventListener("click", (event) => {
-    const inspectBtn = event.target.closest(".inspect-btn");
-    if (!inspectBtn) return;
-    openRepoModal(inspectBtn.dataset.repoName);
-  });
-
-  els.repoGrid.addEventListener("pointermove", (event) => {
-    const card = event.target.closest(".repo-card");
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-    card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-  });
-
-  els.copyEmailBtn?.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(GITHUB_USER.email);
-      showToast("Email copied: badalkumar6362@gmail.com");
-    } catch (_) {
-      showToast("Copy failed — badalkumar6362@gmail.com");
-    }
-  });
+  const handleInspectClick = (event) => {
+    const btn = event.target.closest(".inspect-btn");
+    if (btn) openRepoModal(btn.dataset.repoName);
+  };
+  els.repoGrid.addEventListener("click", handleInspectClick);
+  els.repoTableBody.addEventListener("click", handleInspectClick);
 
   els.dialogCloseBtn.addEventListener("click", () => els.dialog.close());
   els.dialogDismissBtn.addEventListener("click", () => els.dialog.close());
 
   els.copyCloneBtn.addEventListener("click", async () => {
-    const cmd = els.dialogCloneCmd.textContent;
     try {
-      await navigator.clipboard.writeText(cmd);
-      showToast("Clone command copied to clipboard");
+      await navigator.clipboard.writeText(els.dialogCloneCmd.textContent);
+      showToast("Clone command copied");
     } catch (_) {
-      showToast("Copy failed — select and copy manually");
+      showToast("Copy failed");
     }
   });
 
+  els.copyEmailBtn.addEventListener("click", copyEmail);
   els.syncBtn.addEventListener("click", syncFromGitHub);
+  els.themeToggle.addEventListener("click", toggleTheme);
+
+  els.openCmdBtn.addEventListener("click", openCmdPalette);
+  els.cmdCloseBtn.addEventListener("click", () => els.cmdDialog.close());
+  els.cmdInput.addEventListener("input", () => renderCmdResults(els.cmdInput.value));
+  els.cmdResults.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-cmd-idx]");
+    if (!btn) return;
+    const item = els.cmdResults._items?.[Number(btn.dataset.cmdIdx)];
+    els.cmdDialog.close();
+    item?.action();
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === "color-scheme") {
+      const val = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "light dark";
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = val;
+    }
+  });
 
   document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (els.cmdDialog.open) els.cmdDialog.close();
+      else openCmdPalette();
+      return;
+    }
+
     if (
       event.key === "/" &&
       document.activeElement?.tagName !== "INPUT" &&
       document.activeElement?.tagName !== "TEXTAREA" &&
-      !els.dialog.open
+      !els.dialog.open &&
+      !els.cmdDialog.open
     ) {
       event.preventDefault();
       els.searchInput.focus();
@@ -608,18 +708,16 @@ function hydrateCachedSync() {
     const parsed = JSON.parse(raw);
     const ageMs = Date.now() - (parsed.timestamp || 0);
     if (ageMs < 1000 * 60 * 30 && Array.isArray(parsed.repos) && parsed.repos.length > 0) {
-      state.user = parsed.user || state.user;
+      state.user = { ...(parsed.user || state.user), avatar_url: GITHUB_USER.avatar_url };
       state.repos = parsed.repos;
     }
-  } catch (_) {
-    // Ignore malformed cache.
-  }
+  } catch (_) {}
 }
 
 function init() {
   hydrateCachedSync();
-  initThemeToggle();
-  setupDialogDismissFallback();
+  setupDialogDismissFallback(els.dialog);
+  setupDialogDismissFallback(els.cmdDialog);
   renderTelemetry();
   renderLanguageFilters();
   syncDomainButtons();
