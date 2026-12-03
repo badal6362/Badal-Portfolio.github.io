@@ -9,12 +9,14 @@ const state = {
   language: "All",
   search: "",
   sort: "recent",
-  view: "grid",
+  view: "list",
   activeRepo: null,
+  activeTab: "architecture",
+  repoTreeCache: new Map(),
 };
 
 const els = {
-  repoGrid: document.getElementById("repo-grid"),
+  repoList: document.getElementById("repo-list"),
   repoTableWrap: document.getElementById("repo-table-wrap"),
   repoTableBody: document.getElementById("repo-table-body"),
   emptyState: document.getElementById("empty-state"),
@@ -23,23 +25,23 @@ const els = {
   sortSelect: document.getElementById("repo-sort"),
   domainFilters: document.getElementById("domain-filters"),
   languageFilters: document.getElementById("language-filters"),
-  pillarsGrid: document.getElementById("pillars-grid"),
   resetFiltersBtn: document.getElementById("reset-filters-btn"),
   syncBtn: document.getElementById("sync-github-btn"),
   syncStatus: document.getElementById("sync-status"),
-  themeToggle: document.getElementById("theme-toggle"),
+  themeToggleBtns: document.querySelectorAll(".theme-toggle-btn"),
   heroLangBar: document.getElementById("hero-lang-bar"),
   heroLangLegend: document.getElementById("hero-lang-legend"),
   totalKbLabel: document.getElementById("total-kb-label"),
   statStarred: document.getElementById("stat-starred"),
   statPublic: document.getElementById("stat-public"),
   statLanguages: document.getElementById("stat-languages"),
+  navStarredCount: document.getElementById("nav-starred-count"),
   copyEmailBtn: document.getElementById("copy-email-btn"),
   viewButtons: document.querySelectorAll(".view-btn"),
   dialog: document.getElementById("repo-dialog"),
+  dialogDomain: document.getElementById("dialog-domain"),
   dialogTitle: document.getElementById("dialog-title"),
   dialogSlug: document.getElementById("dialog-slug"),
-  dialogBadges: document.getElementById("dialog-badges"),
   dialogSummary: document.getElementById("dialog-summary"),
   dialogPipeline: document.getElementById("dialog-pipeline"),
   dialogHighlights: document.getElementById("dialog-highlights"),
@@ -50,8 +52,14 @@ const els = {
   dialogCloseBtn: document.getElementById("dialog-close-btn"),
   dialogDismissBtn: document.getElementById("dialog-dismiss-btn"),
   copyCloneBtn: document.getElementById("copy-clone-btn"),
+  tabButtons: document.querySelectorAll(".tab-btn"),
+  tabArch: document.getElementById("tab-architecture"),
+  tabFiles: document.getElementById("tab-files"),
+  filesStatus: document.getElementById("files-status"),
+  dialogFileTree: document.getElementById("dialog-file-tree"),
   cmdDialog: document.getElementById("cmd-dialog"),
   openCmdBtn: document.getElementById("open-cmd-btn"),
+  mobileCmdBtn: document.getElementById("mobile-cmd-btn"),
   cmdInput: document.getElementById("cmd-input"),
   cmdResults: document.getElementById("cmd-results"),
   cmdCloseBtn: document.getElementById("cmd-close-btn"),
@@ -61,11 +69,7 @@ const els = {
 function formatDate(isoDate) {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "Recent";
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 }
 
 function getRepoBytes(repo) {
@@ -92,7 +96,6 @@ function showToast(message) {
   setTimeout(() => toast.remove(), 2400);
 }
 
-/* ---------- Language Aggregations ---------- */
 function computeLanguageTotals(repos) {
   const totals = {};
   for (const repo of repos) {
@@ -140,11 +143,11 @@ function renderTelemetry() {
   els.totalKbLabel.textContent = formatCodeSize(totalBytes);
   els.statStarred.textContent = String(state.repos.length);
   els.statPublic.textContent = String(state.user.public_repos ?? 15);
+  els.navStarredCount.textContent = String(state.repos.length);
   const primaryLanguages = new Set(state.repos.map((r) => r.language).filter(Boolean));
   els.statLanguages.textContent = String(primaryLanguages.size);
 }
 
-/* ---------- Filters & Sorting ---------- */
 function renderLanguageFilters() {
   const langs = ["All", ...new Set(state.repos.map((r) => r.language).filter(Boolean))];
   els.languageFilters.innerHTML = langs
@@ -158,7 +161,7 @@ function renderLanguageFilters() {
       return `
         <button
           type="button"
-          class="chip ${active ? "is-active" : ""}"
+          class="pill ${active ? "is-active" : ""}"
           data-lang="${escapeHtml(lang)}"
           aria-pressed="${active}"
         >
@@ -171,25 +174,13 @@ function renderLanguageFilters() {
 }
 
 function syncDomainButtons() {
-  const domainButtons = els.domainFilters.querySelectorAll("[data-domain]");
-  domainButtons.forEach((btn) => {
+  els.domainFilters.querySelectorAll("[data-domain]").forEach((btn) => {
     if (btn.dataset.domain === "All") {
       btn.textContent = `All (${state.repos.length})`;
     }
     const active = btn.dataset.domain === state.domain;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
-  });
-
-  const pillarCards = els.pillarsGrid.querySelectorAll("[data-domain-filter]");
-  pillarCards.forEach((card) => {
-    const domain = card.dataset.domainFilter;
-    card.classList.toggle("is-selected", domain === state.domain);
-    const count = state.repos.filter((r) => r.domain === domain).length;
-    const countEl = card.querySelector("[data-count-for]");
-    if (countEl) {
-      countEl.textContent = String(count);
-    }
   });
 }
 
@@ -221,91 +212,66 @@ function getFilteredRepos() {
   });
 }
 
-/* ---------- Grid & Table Rendering ---------- */
 function renderRepos() {
   const visible = getFilteredRepos();
-  els.resultsLive.textContent = `Showing ${visible.length} of ${state.repos.length} repositories`;
+  els.resultsLive.textContent = `Showing ${visible.length} of ${state.repos.length} projects`;
 
   if (visible.length === 0) {
-    els.repoGrid.hidden = true;
+    els.repoList.hidden = true;
     els.repoTableWrap.hidden = true;
     els.emptyState.hidden = false;
     return;
   }
 
   els.emptyState.hidden = true;
-  els.repoGrid.hidden = state.view !== "grid";
+  els.repoList.hidden = state.view !== "list";
   els.repoTableWrap.hidden = state.view !== "table";
 
-  els.repoGrid.innerHTML = visible
-    .map((repo, index) => {
-      const idxLabel = String(index + 1).padStart(2, "0");
+  els.repoList.innerHTML = visible
+    .map((repo) => {
       const langColor = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
       const sizeLabel = formatCodeSize(getRepoBytes(repo));
-      const stackHtml = (repo.stack || [])
-        .slice(0, 4)
-        .map((item) => `<li class="stack-tag">${escapeHtml(item)}</li>`)
+      const tagsHtml = (repo.stack || [])
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
         .join("");
-      const flowHtml = (repo.pipeline || [])
-        .slice(0, 3)
-        .map((step) => `<span class="arch-node">${escapeHtml(step)}</span>`)
-        .join('<span class="arch-arrow" aria-hidden="true">→</span>');
 
       return `
-        <article class="repo-card">
-          <div class="repo-card-top">
-            <span class="repo-index">${idxLabel} · <span class="repo-domain-label">${escapeHtml(repo.domain)}</span></span>
-            <span class="star-count" aria-label="${repo.stars} stars">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
-                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
-              </svg>
-              <span>${repo.stars}</span>
-            </span>
-          </div>
-
-          <header>
-            <h3 class="repo-title">
+        <article class="repo-item">
+          <div class="repo-item-head">
+            <h3 class="repo-item-title">
               <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">
                 ${escapeHtml(repo.name)}
               </a>
             </h3>
-            <div class="repo-meta">
+            <div class="repo-item-meta">
               <span class="repo-lang">
                 <span class="lang-dot" style="background-color: ${langColor};" aria-hidden="true"></span>
                 <span>${escapeHtml(repo.language || "Multi-stack")}</span>
               </span>
+              <span>${escapeHtml(sizeLabel)}</span>
               <span>${escapeHtml(formatDate(repo.updated_at))}</span>
-              <span class="repo-size">${escapeHtml(sizeLabel)}</span>
+              <span class="star-inline" aria-label="${repo.stars} stars">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                </svg>
+                ${repo.stars}
+              </span>
             </div>
-          </header>
-
-          <div class="repo-body">
-            <p class="repo-tagline">${escapeHtml(repo.tagline)}</p>
-            ${flowHtml ? `<div class="arch-flow" aria-label="Architecture pipeline">${flowHtml}</div>` : ""}
-            <ul class="stack-row" aria-label="Tech stack">${stackHtml}</ul>
           </div>
 
-          <footer>
-            <button
-              type="button"
-              class="btn btn-subtle btn-sm inspect-btn"
-              data-repo-name="${escapeHtml(repo.name)}"
-            >
-              Inspect Architecture
-            </button>
-            <a
-              href="${escapeHtml(repo.html_url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-outline btn-sm"
-              aria-label="Open ${escapeHtml(repo.name)} source on GitHub"
-            >
-              <span>Source</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
-              </svg>
-            </a>
-          </footer>
+          <p class="repo-item-desc">${escapeHtml(repo.summary)}</p>
+
+          <div class="repo-item-foot">
+            <ul class="repo-tags" aria-label="Technologies">${tagsHtml}</ul>
+            <div class="repo-actions">
+              <button type="button" class="link-action inspect-btn" data-repo-name="${escapeHtml(repo.name)}">
+                Inspect Architecture →
+              </button>
+              <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="link-muted">
+                GitHub ↗
+              </a>
+            </div>
+          </div>
         </article>
       `;
     })
@@ -318,26 +284,22 @@ function renderRepos() {
       return `
         <tr>
           <td>
-            <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="table-repo-name">
+            <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="table-title">
               ${escapeHtml(repo.name)}
             </a>
-            <span class="table-repo-desc">${escapeHtml(repo.tagline)}</span>
+            <span class="table-sub">${escapeHtml(repo.tagline)}</span>
           </td>
-          <td class="mono-muted">${escapeHtml(repo.domain)}</td>
+          <td>${escapeHtml(repo.domain)}</td>
           <td>
             <span class="repo-lang">
               <span class="lang-dot" style="background-color: ${langColor};" aria-hidden="true"></span>
               <span>${escapeHtml(repo.language || "Multi")}</span>
             </span>
           </td>
-          <td class="mono-muted">${escapeHtml((repo.stack || []).slice(0, 3).join(", "))}</td>
-          <td class="mono-muted">${escapeHtml(sizeLabel)}</td>
-          <td class="mono-muted">${escapeHtml(formatDate(repo.updated_at))}</td>
+          <td>${escapeHtml(sizeLabel)}</td>
+          <td>${escapeHtml(formatDate(repo.updated_at))}</td>
           <td>
-            <div class="table-actions">
-              <button type="button" class="btn btn-subtle btn-sm inspect-btn" data-repo-name="${escapeHtml(repo.name)}">Inspect</button>
-              <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub</a>
-            </div>
+            <button type="button" class="link-action inspect-btn" data-repo-name="${escapeHtml(repo.name)}">Inspect</button>
           </td>
         </tr>
       `;
@@ -345,20 +307,71 @@ function renderRepos() {
     .join("");
 }
 
-/* ---------- Modal Deep-Dive ---------- */
+/* ---------- Modal Inspector + Live GitHub File Tree ---------- */
+function switchInspectorTab(tabName) {
+  state.activeTab = tabName;
+  els.tabButtons.forEach((btn) => {
+    const active = btn.dataset.tab === tabName;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  els.tabArch.hidden = tabName !== "architecture";
+  els.tabFiles.hidden = tabName !== "files";
+
+  if (tabName === "files" && state.activeRepo) {
+    loadRepoFiles(state.activeRepo);
+  }
+}
+
+async function loadRepoFiles(repo) {
+  if (state.repoTreeCache.has(repo.full_name)) {
+    renderFileTree(repo, state.repoTreeCache.get(repo.full_name));
+    return;
+  }
+
+  els.filesStatus.textContent = `Fetching root directory for ${repo.full_name} from GitHub...`;
+  els.dialogFileTree.innerHTML = "";
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo.full_name}/contents`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const items = await res.json();
+    const sorted = [...items].sort((a, b) => {
+      if (a.type === b.type) return a.name.localeCompare(b.name);
+      return a.type === "dir" ? -1 : 1;
+    });
+    state.repoTreeCache.set(repo.full_name, sorted);
+    renderFileTree(repo, sorted);
+  } catch (_) {
+    els.filesStatus.textContent = "Unable to load live file tree (GitHub API rate limit or offline).";
+  }
+}
+
+function renderFileTree(repo, items) {
+  els.filesStatus.textContent = `${items.length} root entries in ${repo.full_name}`;
+  els.dialogFileTree.innerHTML = items
+    .map(
+      (item) => `
+      <li class="file-row">
+        <a href="${escapeHtml(item.html_url)}" target="_blank" rel="noopener noreferrer">
+          ${escapeHtml(item.type === "dir" ? `${item.name}/` : item.name)}
+        </a>
+        <span class="file-type">${escapeHtml(item.type === "dir" ? "directory" : formatCodeSize(item.size))}</span>
+      </li>
+    `
+    )
+    .join("");
+}
+
 function openRepoModal(repoName) {
   const repo = state.repos.find((r) => r.name === repoName);
   if (!repo) return;
 
   state.activeRepo = repo;
+  els.dialogDomain.textContent = repo.domain;
   els.dialogTitle.textContent = repo.name;
   els.dialogSlug.textContent = `${repo.full_name} · ${formatCodeSize(getRepoBytes(repo))} · Updated ${formatDate(repo.updated_at)}`;
   els.dialogSummary.textContent = repo.summary;
-
-  els.dialogBadges.innerHTML = `
-    <span class="repo-domain-label">${escapeHtml(repo.domain)}</span>
-    <span class="mono-muted">· ★ ${repo.stars} Starred</span>
-  `;
 
   els.dialogPipeline.innerHTML = (repo.pipeline || ["Client", "Service", "Database"])
     .map((step) => `<li>${escapeHtml(step)}</li>`)
@@ -368,12 +381,11 @@ function openRepoModal(repoName) {
     .map((point) => `<li>${escapeHtml(point)}</li>`)
     .join("");
 
-  const langBreakdown = computeLanguageTotals([repo]);
-  renderLangBar(els.dialogLangBar, els.dialogLangList, langBreakdown);
-
+  renderLangBar(els.dialogLangBar, els.dialogLangList, computeLanguageTotals([repo]));
   els.dialogCloneCmd.textContent = `git clone ${repo.html_url}.git`;
   els.dialogGithubLink.href = repo.html_url;
 
+  switchInspectorTab("architecture");
   els.dialog.showModal();
 }
 
@@ -387,13 +399,13 @@ function renderCmdResults(query) {
   }));
 
   const utilityActions = [
-    { label: "Copy Email: badalkumar6362@gmail.com", sub: "Contact", action: copyEmail },
-    { label: "Sync Live from GitHub API", sub: "Action", action: syncFromGitHub },
-    { label: "Toggle Light / Dark Theme", sub: "Appearance", action: toggleTheme },
+    { label: "Copy Email (badalkumar6362@gmail.com)", sub: "Contact", action: copyEmail },
+    { label: "Sync Live from GitHub", sub: "GitHub API", action: syncFromGitHub },
+    { label: "Toggle Light / Dark Theme", sub: "Theme", action: toggleTheme },
     {
-      label: state.view === "grid" ? "Switch to Index Table View" : "Switch to Grid View",
+      label: state.view === "list" ? "Switch to Table View" : "Switch to Showcase View",
       sub: "Layout",
-      action: () => setView(state.view === "grid" ? "table" : "grid"),
+      action: () => setView(state.view === "list" ? "table" : "list"),
     },
   ];
 
@@ -407,7 +419,7 @@ function renderCmdResults(query) {
       <li role="option" aria-selected="false">
         <button type="button" class="cmd-item" data-cmd-idx="${i}">
           <span>${escapeHtml(item.label)}</span>
-          <span class="cmd-item-sub">${escapeHtml(item.sub)}</span>
+          <span class="cmd-sub">${escapeHtml(item.sub)}</span>
         </button>
       </li>
     `
@@ -424,7 +436,6 @@ function openCmdPalette() {
   els.cmdInput.focus();
 }
 
-/* ---------- Fallback Light-Dismiss for Dialogs ---------- */
 function setupDialogDismissFallback(dialogEl) {
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     const isOutside = (event, dialog) => {
@@ -453,7 +464,6 @@ function setupDialogDismissFallback(dialogEl) {
   });
 }
 
-/* ---------- Theme Toggle ---------- */
 function getSystemScheme() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
@@ -506,7 +516,6 @@ function setView(viewName) {
   renderRepos();
 }
 
-/* ---------- Live GitHub Sync ---------- */
 function mergeLiveStarredRepos(liveList) {
   const curatedByFullName = new Map(STARRED_REPOS.map((r) => [r.full_name.toLowerCase(), r]));
   return liveList.map((gh) => {
@@ -535,10 +544,7 @@ function mergeLiveStarredRepos(liveList) {
       summary: gh.description || `Starred GitHub repository (${gh.full_name}) synced live from GitHub API.`,
       stack: [gh.language, ...(gh.topics || [])].filter(Boolean).slice(0, 5),
       pipeline: ["GitHub Repository", "Source Modules", "Build"],
-      highlights: [
-        `Live-synced from GitHub (${gh.full_name}).`,
-        `Primary language: ${gh.language || "Multi-language"}.`,
-      ],
+      highlights: [`Live-synced from GitHub (${gh.full_name}).`],
     };
   });
 }
@@ -546,7 +552,7 @@ function mergeLiveStarredRepos(liveList) {
 async function syncFromGitHub() {
   els.syncBtn.classList.add("is-spinning");
   els.syncBtn.disabled = true;
-  els.syncStatus.textContent = "gh api users/badal6362/starred # fetching...";
+  els.syncStatus.textContent = "Syncing with GitHub...";
 
   try {
     const [userRes, starredRes] = await Promise.all([
@@ -571,10 +577,10 @@ async function syncFromGitHub() {
     syncDomainButtons();
     renderRepos();
 
-    els.syncStatus.textContent = `gh api users/badal6362/starred # ${state.repos.length} repositories synced`;
+    els.syncStatus.textContent = `Live synced · ${state.repos.length} starred repositories`;
     showToast(`Synced ${state.repos.length} starred repositories`);
   } catch (_) {
-    els.syncStatus.textContent = `gh api users/badal6362/starred # cached snapshot (${state.repos.length} repos)`;
+    els.syncStatus.textContent = `Verified snapshot · ${state.repos.length} repositories`;
     showToast("GitHub API unavailable — using verified snapshot");
   } finally {
     els.syncBtn.classList.remove("is-spinning");
@@ -582,7 +588,6 @@ async function syncFromGitHub() {
   }
 }
 
-/* ---------- Events ---------- */
 function bindEvents() {
   let searchTimer = null;
   els.searchInput.addEventListener("input", () => {
@@ -610,16 +615,6 @@ function bindEvents() {
     renderRepos();
   });
 
-  els.pillarsGrid.addEventListener("click", (event) => {
-    const card = event.target.closest("[data-domain-filter]");
-    if (!card) return;
-    const chosen = card.dataset.domainFilter;
-    state.domain = state.domain === chosen ? "All" : chosen;
-    syncDomainButtons();
-    renderRepos();
-    document.getElementById("repositories")?.scrollIntoView({ behavior: "smooth" });
-  });
-
   els.languageFilters.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-lang]");
     if (!btn) return;
@@ -638,12 +633,16 @@ function bindEvents() {
     renderRepos();
   });
 
-  const handleInspectClick = (event) => {
+  const handleInspect = (event) => {
     const btn = event.target.closest(".inspect-btn");
     if (btn) openRepoModal(btn.dataset.repoName);
   };
-  els.repoGrid.addEventListener("click", handleInspectClick);
-  els.repoTableBody.addEventListener("click", handleInspectClick);
+  els.repoList.addEventListener("click", handleInspect);
+  els.repoTableBody.addEventListener("click", handleInspect);
+
+  els.tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => switchInspectorTab(btn.dataset.tab));
+  });
 
   els.dialogCloseBtn.addEventListener("click", () => els.dialog.close());
   els.dialogDismissBtn.addEventListener("click", () => els.dialog.close());
@@ -659,9 +658,10 @@ function bindEvents() {
 
   els.copyEmailBtn.addEventListener("click", copyEmail);
   els.syncBtn.addEventListener("click", syncFromGitHub);
-  els.themeToggle.addEventListener("click", toggleTheme);
+  els.themeToggleBtns.forEach((btn) => btn.addEventListener("click", toggleTheme));
 
   els.openCmdBtn.addEventListener("click", openCmdPalette);
+  els.mobileCmdBtn.addEventListener("click", openCmdPalette);
   els.cmdCloseBtn.addEventListener("click", () => els.cmdDialog.close());
   els.cmdInput.addEventListener("input", () => renderCmdResults(els.cmdInput.value));
   els.cmdResults.addEventListener("click", (event) => {
