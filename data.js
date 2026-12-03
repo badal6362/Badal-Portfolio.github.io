@@ -3,7 +3,7 @@ export const GITHUB_USER = {
   name: "Badal Kumar B",
   email: "badalkumar6362@gmail.com",
   bio: "Passionate about learning software development and building better solutions every day.",
-  avatar_url: "https://avatars.githubusercontent.com/u/136238858?v=4",
+  avatar_url: "assets/badal-portrait.jpg",
   html_url: "https://github.com/badal6362",
   location: "Bengaluru",
   public_repos: 15,

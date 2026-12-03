@@ -44,6 +44,7 @@ const els = {
   dialogCloseBtn: document.getElementById("dialog-close-btn"),
   dialogDismissBtn: document.getElementById("dialog-dismiss-btn"),
   copyCloneBtn: document.getElementById("copy-clone-btn"),
+  copyEmailBtn: document.getElementById("copy-email-btn"),
   toastRegion: document.getElementById("toast-region"),
 };
 
@@ -59,6 +60,11 @@ function formatRelativeDate(isoDate) {
 
 function getRepoBytes(repo) {
   return Object.values(repo.languages || {}).reduce((sum, val) => sum + val, 0);
+}
+
+function formatCodeSize(bytes) {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  return `${Math.round(bytes / 1024)} KB`;
 }
 
 function escapeHtml(text) {
@@ -222,13 +228,19 @@ function renderRepos() {
   els.repoGrid.innerHTML = visible
     .map((repo, index) => {
       const langColor = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
+      const accent = repo.accent || "cyan";
+      const sizeLabel = formatCodeSize(getRepoBytes(repo));
       const stackHtml = (repo.stack || [])
         .slice(0, 4)
         .map((item) => `<li class="stack-pill">${escapeHtml(item)}</li>`)
         .join("");
+      const miniFlow = (repo.pipeline || [])
+        .slice(0, 3)
+        .map((step) => `<span>${escapeHtml(step)}</span>`)
+        .join('<span class="pipe-arrow" aria-hidden="true">→</span>');
 
       return `
-        <article class="repo-card" style="animation-delay: ${Math.min(index * 45, 320)}ms;">
+        <article class="repo-card" data-accent="${escapeHtml(accent)}" style="animation-delay: ${Math.min(index * 45, 320)}ms;">
           <div class="card-banner">
             <span class="domain-tag">${escapeHtml(repo.domain)}</span>
             <span class="star-badge" aria-label="${repo.stars} GitHub stars">
@@ -251,11 +263,13 @@ function renderRepos() {
                 <span>${escapeHtml(repo.language || "Multi-stack")}</span>
               </span>
               <span>Updated ${escapeHtml(formatRelativeDate(repo.updated_at))}</span>
+              <span class="repo-size">${escapeHtml(sizeLabel)}</span>
             </div>
           </header>
 
           <div class="repo-body">
             <p class="repo-tagline">${escapeHtml(repo.tagline)}</p>
+            ${miniFlow ? `<div class="mini-pipeline" aria-label="Architecture flow">${miniFlow}</div>` : ""}
             <ul class="stack-list" aria-label="Technologies used">${stackHtml}</ul>
           </div>
 
@@ -540,6 +554,23 @@ function bindEvents() {
     const inspectBtn = event.target.closest(".inspect-btn");
     if (!inspectBtn) return;
     openRepoModal(inspectBtn.dataset.repoName);
+  });
+
+  els.repoGrid.addEventListener("pointermove", (event) => {
+    const card = event.target.closest(".repo-card");
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+    card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  });
+
+  els.copyEmailBtn?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(GITHUB_USER.email);
+      showToast("Email copied: badalkumar6362@gmail.com");
+    } catch (_) {
+      showToast("Copy failed — badalkumar6362@gmail.com");
+    }
   });
 
   els.dialogCloseBtn.addEventListener("click", () => els.dialog.close());
