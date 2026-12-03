@@ -1,70 +1,50 @@
-import { GITHUB_USER, LANGUAGE_COLORS, STARRED_REPOS } from "./data.js";
+import { GITHUB_USER, STARRED_REPOS } from "./data.js";
 
 const STORAGE_CACHE_KEY = "badal6362_starred_cache_v1";
 
 const state = {
   user: { ...GITHUB_USER },
   repos: [...STARRED_REPOS],
-  selectedRepoName: STARRED_REPOS[0].name,
-  domain: "All",
-  language: "All",
-  search: "",
-  sort: "recent",
-  view: "grid",
+  filter: "all",
+  selectedSkill: "",
+  activeRepo: null,
   treeCache: new Map(),
 };
 
 const els = {
+  menuToggle: document.querySelector(".menu-toggle"),
+  siteNav: document.getElementById("site-nav"),
   statStarred: document.getElementById("stat-starred"),
   statPublic: document.getElementById("stat-public"),
   totalKbLabel: document.getElementById("total-kb-label"),
-  statLanguages: document.getElementById("stat-languages"),
   syncStatus: document.getElementById("sync-status"),
   syncBtn: document.getElementById("sync-github-btn"),
-  themeToggle: document.getElementById("theme-toggle"),
+  projectFilters: document.getElementById("project-filters"),
+  activeFilterNote: document.getElementById("active-filter-note"),
+  projectGrid: document.getElementById("project-grid"),
+  skillTree: document.getElementById("skill-tree"),
   copyEmailBtn: document.getElementById("copy-email-btn"),
-  langDonut: document.getElementById("lang-donut"),
-  heroLangLegend: document.getElementById("hero-lang-legend"),
-  wbCount: document.getElementById("wb-count"),
-  wbRepoList: document.getElementById("wb-repo-list"),
-  wbDomain: document.getElementById("wb-domain"),
-  wbStars: document.getElementById("wb-stars"),
-  wbSize: document.getElementById("wb-size"),
-  wbTitle: document.getElementById("wb-title"),
-  wbSlug: document.getElementById("wb-slug"),
-  wbCopyClone: document.getElementById("wb-copy-clone"),
-  wbGhLink: document.getElementById("wb-gh-link"),
-  wbSummary: document.getElementById("wb-summary"),
-  wbDiagram: document.getElementById("wb-diagram"),
-  wbHighlights: document.getElementById("wb-highlights"),
-  wbLoadFiles: document.getElementById("wb-load-files"),
-  wbFilesStatus: document.getElementById("wb-files-status"),
-  wbFilesList: document.getElementById("wb-files-list"),
-  wbLangBar: document.getElementById("wb-lang-bar"),
-  wbLangLegend: document.getElementById("wb-lang-legend"),
-  viewButtons: document.querySelectorAll(".view-btn"),
-  searchInput: document.getElementById("repo-search"),
-  sortSelect: document.getElementById("repo-sort"),
-  domainFilters: document.getElementById("domain-filters"),
-  languageFilters: document.getElementById("language-filters"),
-  resultsLive: document.getElementById("results-live"),
-  repoGrid: document.getElementById("repo-grid"),
-  repoTableWrap: document.getElementById("repo-table-wrap"),
-  repoTableBody: document.getElementById("repo-table-body"),
-  emptyState: document.getElementById("empty-state"),
-  resetFiltersBtn: document.getElementById("reset-filters-btn"),
-  cmdDialog: document.getElementById("cmd-dialog"),
-  openCmdBtn: document.getElementById("open-cmd-btn"),
-  cmdInput: document.getElementById("cmd-input"),
-  cmdResults: document.getElementById("cmd-results"),
-  cmdCloseBtn: document.getElementById("cmd-close-btn"),
+  dialog: document.getElementById("project-dialog"),
+  dialogCategory: document.getElementById("dialog-category"),
+  dialogStatus: document.getElementById("dialog-status"),
+  dialogTitle: document.getElementById("dialog-title"),
+  dialogOverview: document.getElementById("dialog-overview"),
+  dialogPipeline: document.getElementById("dialog-pipeline"),
+  dialogFeatures: document.getElementById("dialog-features"),
+  dialogTech: document.getElementById("dialog-tech"),
+  dialogCloneCmd: document.getElementById("dialog-clone-cmd"),
+  copyCloneBtn: document.getElementById("copy-clone-btn"),
+  loadFilesBtn: document.getElementById("load-files-btn"),
+  dialogFiles: document.getElementById("dialog-files"),
+  dialogGithubLink: document.getElementById("dialog-github-link"),
+  dialogCloseBtn: document.getElementById("dialog-close-btn"),
   toastRegion: document.getElementById("toast-region"),
 };
 
-function formatDate(isoDate) {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) return "Recent";
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+function getCategoryBucket(repo) {
+  if (repo.domain === "Full-Stack & Java") return "java";
+  if (repo.domain === "Data & Analytics" || repo.domain === "Web3 & AI") return "data-ai";
+  return "web-mobile";
 }
 
 function getRepoBytes(repo) {
@@ -91,187 +71,244 @@ function showToast(message) {
   setTimeout(() => toast.remove(), 2400);
 }
 
-function computeLanguageTotals(repos) {
-  const totals = {};
-  for (const repo of repos) {
-    const langs = repo.languages || (repo.language ? { [repo.language]: 1000 } : { Other: 1000 });
-    for (const [lang, bytes] of Object.entries(langs)) {
-      totals[lang] = (totals[lang] || 0) + bytes;
-    }
-  }
-  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
-  return Object.entries(totals)
-    .sort((a, b) => b[1] - a[1])
-    .map(([name, bytes]) => ({
-      name,
-      bytes,
-      pct: Math.round((bytes / grandTotal) * 1000) / 10,
-      color: LANGUAGE_COLORS[name] || LANGUAGE_COLORS.Other,
-    }));
-}
-
-function renderLangBar(barEl, legendEl, breakdown) {
-  barEl.innerHTML = breakdown
-    .map(
-      (item) =>
-        `<span style="width: ${Math.max(item.pct, 1.5)}%; background-color: ${item.color};" title="${escapeHtml(item.name)}: ${item.pct}%"></span>`
-    )
-    .join("");
-
-  legendEl.innerHTML = breakdown
-    .slice(0, 6)
-    .map(
-      (item) => `
-      <li>
-        <span class="lang-dot" style="background-color: ${item.color};" aria-hidden="true"></span>
-        <span>${escapeHtml(item.name)} ${item.pct}%</span>
-      </li>
-    `
-    )
-    .join("");
-}
-
-/* ---------- Interactive SVG Donut Chart ---------- */
-function renderDonutChart(breakdown) {
-  const top = breakdown.slice(0, 6);
-  const total = top.reduce((s, x) => s + x.bytes, 0) || 1;
-  const r = 56;
-  const cx = 80;
-  const cy = 80;
-  const circ = 2 * Math.PI * r;
-  let offset = 0;
-
-  const circles = top
-    .map((item) => {
-      const frac = item.bytes / total;
-      const dash = frac * circ;
-      const seg = `<circle
-        class="donut-slice"
-        data-slice-lang="${escapeHtml(item.name)}"
-        cx="${cx}" cy="${cy}" r="${r}"
-        fill="none"
-        stroke="${item.color}"
-        stroke-width="20"
-        stroke-dasharray="${dash} ${circ - dash}"
-        stroke-dashoffset="${-offset}"
-        transform="rotate(-90 ${cx} ${cy})"
-      ><title>${escapeHtml(item.name)}: ${item.pct}%</title></circle>`;
-      offset += dash;
-      return seg;
-    })
-    .join("");
-
-  els.langDonut.innerHTML = `
-    ${circles}
-    <text x="${cx}" y="${cy - 2}" text-anchor="middle" class="donut-center-val">${state.repos.length}</text>
-    <text x="${cx}" y="${cy + 13}" text-anchor="middle" class="donut-center-sub">STARRED</text>
-  `;
-
-  els.heroLangLegend.innerHTML = top
-    .map(
-      (item) => `
-      <li>
-        <span class="lang-dot" style="background-color: ${item.color};" aria-hidden="true"></span>
-        <span>${escapeHtml(item.name)} ${item.pct}%</span>
-      </li>
-    `
-    )
-    .join("");
-}
-
-function renderTelemetry() {
-  const breakdown = computeLanguageTotals(state.repos);
-  renderDonutChart(breakdown);
-  const totalBytes = state.repos.reduce((sum, r) => sum + getRepoBytes(r), 0);
-  els.totalKbLabel.textContent = formatCodeSize(totalBytes);
-  els.statStarred.textContent = String(state.repos.length);
-  els.statPublic.textContent = String(state.user.public_repos ?? 15);
-  const primaryLangs = new Set(state.repos.map((r) => r.language).filter(Boolean));
-  els.statLanguages.textContent = String(primaryLangs.size);
-}
-
-/* ---------- Workbench ---------- */
-function renderWorkbenchList() {
-  els.wbCount.textContent = String(state.repos.length);
-  els.wbRepoList.innerHTML = state.repos
-    .map((repo) => {
-      const active = repo.name === state.selectedRepoName;
-      const color = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
+function renderProjectArt(repo) {
+  switch (repo.name) {
+    case "AI-Financial-Agent-Dashboard":
       return `
-        <li role="option" aria-selected="${active}">
-          <button type="button" class="wb-item ${active ? "is-active" : ""}" data-select-repo="${escapeHtml(repo.name)}">
-            <span class="wb-item-name">${escapeHtml(repo.name)}</span>
-            <span class="wb-item-meta">
-              <span class="repo-lang">
-                <span class="lang-dot" style="background-color: ${color};" aria-hidden="true"></span>
-                <span>${escapeHtml(repo.language || "Multi")}</span>
-              </span>
-              <span>${escapeHtml(formatCodeSize(getRepoBytes(repo)))}</span>
-            </span>
-          </button>
-        </li>
+        <div class="project-art art-hedge" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="hedge-core">
+            <span>AI · EIP-712</span>
+            <small>TRADE EXECUTOR · SOLIDITY</small>
+          </div>
+        </div>
+      `;
+    case "Supply-Chain-Analytics-Inventory-Control-Tower":
+      return `
+        <div class="project-art art-supply" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="expense-screen">
+            <span>CONTROL TOWER</span>
+            <strong>OTIF · 95% ROP</strong>
+            <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      `;
+    case "fintech-fraud-analytics-mysql":
+      return `
+        <div class="project-art art-fraud" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="expense-screen">
+            <span>MYSQL 8.0 WINDOW ENGINE</span>
+            <strong>Risk Score 0–100</strong>
+            <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      `;
+    case "leaveFlow":
+      return `
+        <div class="project-art art-leave" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div>
+            <div class="route-flow"><span>PENDING</span><i></i><b>✦</b><i></i><span>APPROVED</span></div>
+            <div class="route-stamp">SPRING BOOT · PESSIMISTIC LOCK</div>
+          </div>
+        </div>
+      `;
+    case "studentX":
+      return `
+        <div class="project-art art-social" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="orbit-card">
+            <span>StudentX</span>
+            <small>POSTGRESQL · WEBSOCKET STOMP</small>
+          </div>
+        </div>
+      `;
+    case "Personal_notes_manager":
+      return `
+        <div class="project-art art-notes" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="notes-frame">
+            <span>SPRING DATA JPA · CRUD</span>
+            <i></i><i></i><i></i>
+          </div>
+        </div>
+      `;
+    case "Smart-Initiative-Community-Dashboard":
+      return `
+        <div class="project-art art-civic" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="civic-ui">
+            <span>COMMUNITY INITIATIVES</span>
+            <div class="civic-map"><i></i><i></i><i></i><b>+</b></div>
+            <strong>SMICD Portal</strong>
+          </div>
+        </div>
+      `;
+    case "HABIT-TRACKER":
+      return `
+        <div class="project-art art-habit" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="habit-matrix">
+            <span>STREAK HEATMAP · XP</span>
+            <div class="habit-cells">
+              <i class="on"></i><i class="hi"></i><i class="on"></i><i></i><i class="on"></i><i class="hi"></i><i class="on"></i>
+              <i class="hi"></i><i class="on"></i><i></i><i class="on"></i><i class="hi"></i><i class="on"></i><i class="hi"></i>
+            </div>
+          </div>
+        </div>
+      `;
+    default:
+      return `
+        <div class="project-art art-pet" role="img" aria-label="Preview for ${escapeHtml(repo.name)}">
+          <div class="expense-screen">
+            <span>ANDROID · SQLITE</span>
+            <strong>Expense Ledger</strong>
+            <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      `;
+  }
+}
+
+function updateStats() {
+  els.statStarred.textContent = String(state.repos.length).padStart(2, "0");
+  els.statPublic.textContent = String(state.user.public_repos ?? 15);
+  const totalBytes = state.repos.reduce((s, r) => s + getRepoBytes(r), 0);
+  els.totalKbLabel.textContent = formatCodeSize(totalBytes);
+
+  const counts = {
+    all: state.repos.length,
+    java: state.repos.filter((r) => getCategoryBucket(r) === "java").length,
+    "data-ai": state.repos.filter((r) => getCategoryBucket(r) === "data-ai").length,
+    "web-mobile": state.repos.filter((r) => getCategoryBucket(r) === "web-mobile").length,
+  };
+
+  els.projectFilters.querySelectorAll("[data-filter]").forEach((btn) => {
+    const key = btn.dataset.filter;
+    const span = btn.querySelector("span");
+    if (span) span.textContent = String(counts[key] ?? 0).padStart(2, "0");
+    const active = key === state.filter && !state.selectedSkill;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function matchesSkill(repo, skill) {
+  if (!skill) return true;
+  const q = skill.toLowerCase();
+  const hay = [
+    repo.name,
+    repo.language,
+    repo.domain,
+    repo.tagline,
+    repo.summary,
+    ...(repo.stack || []),
+    ...(repo.highlights || []),
+  ]
+    .join(" ")
+    .toLowerCase();
+  return hay.includes(q);
+}
+
+function renderProjects() {
+  updateStats();
+
+  if (state.selectedSkill) {
+    els.activeFilterNote.hidden = false;
+    els.activeFilterNote.textContent = `FILTERED BY SKILL: ${state.selectedSkill.toUpperCase()} (CLICK AGAIN TO CLEAR)`;
+  } else {
+    els.activeFilterNote.hidden = true;
+  }
+
+  els.projectGrid.innerHTML = state.repos
+    .map((repo) => {
+      const cat = getCategoryBucket(repo);
+      const hidden = state.selectedSkill
+        ? !matchesSkill(repo, state.selectedSkill)
+        : state.filter !== "all" && cat !== state.filter;
+      const tagsHtml = (repo.stack || [])
+        .slice(0, 4)
+        .map((t) => `<span>${escapeHtml(t)}</span>`)
+        .join("");
+
+      return `
+        <article class="project-card" data-category="${escapeHtml(cat)}" ${hidden ? "hidden" : ""}>
+          ${renderProjectArt(repo)}
+          <div class="project-card-body">
+            <div class="project-card-top">
+              <span class="project-kind">${escapeHtml(repo.domain.toUpperCase())}</span>
+              <span class="status-tag">STARRED ★ ${repo.stars}</span>
+            </div>
+            <h3>${escapeHtml(repo.name)}</h3>
+            <p>${escapeHtml(repo.tagline)}</p>
+            <div class="tech-tags">${tagsHtml}</div>
+            <div class="project-card-actions">
+              <button class="details-button" type="button" data-project="${escapeHtml(repo.name)}">
+                View Details <span>↗</span>
+              </button>
+              <a class="icon-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(repo.name)} GitHub repository">
+                GH ↗
+              </a>
+            </div>
+          </div>
+        </article>
       `;
     })
     .join("");
 }
 
-function renderWorkbenchStage() {
-  const repo = state.repos.find((r) => r.name === state.selectedRepoName) || state.repos[0];
+function openProjectDialog(repoName) {
+  const repo = state.repos.find((r) => r.name === repoName);
   if (!repo) return;
 
-  els.wbDomain.textContent = repo.domain;
-  els.wbStars.textContent = `★ ${repo.stars}`;
-  els.wbSize.textContent = `· ${formatCodeSize(getRepoBytes(repo))}`;
-  els.wbTitle.textContent = repo.name;
-  els.wbSlug.textContent = `${repo.full_name} · Updated ${formatDate(repo.updated_at)}`;
-  els.wbGhLink.href = repo.html_url;
-  els.wbSummary.textContent = repo.summary;
+  state.activeRepo = repo;
+  els.dialogCategory.textContent = `${repo.domain.toUpperCase()} · ${repo.language || "MULTI-STACK"}`;
+  els.dialogStatus.textContent = `STARRED (★ ${repo.stars}) · ${formatCodeSize(getRepoBytes(repo))}`;
+  els.dialogTitle.textContent = repo.name;
+  els.dialogOverview.textContent = repo.summary;
+  els.dialogPipeline.textContent = (repo.pipeline || []).join(" → ");
 
-  const arrowSvg = `<span class="arch-connector" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>`;
-  els.wbDiagram.innerHTML = (repo.pipeline || ["Client", "Service", "Storage"])
-    .map((step) => `<span class="arch-node">${escapeHtml(step)}</span>`)
-    .join(arrowSvg);
-
-  els.wbHighlights.innerHTML = (repo.highlights || [])
-    .map((h) => `<li>${escapeHtml(h)}</li>`)
+  els.dialogFeatures.innerHTML = (repo.highlights || [])
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
     .join("");
 
-  renderLangBar(els.wbLangBar, els.wbLangLegend, computeLanguageTotals([repo]));
+  els.dialogTech.innerHTML = (repo.stack || [])
+    .map((item) => `<span>${escapeHtml(item)}</span>`)
+    .join("");
+
+  els.dialogCloneCmd.textContent = `git clone ${repo.html_url}.git`;
+  els.dialogGithubLink.href = repo.html_url;
+  els.dialogFiles.innerHTML = "";
+  els.loadFilesBtn.disabled = false;
+  els.loadFilesBtn.textContent = "Load live repo files ↓";
 
   if (state.treeCache.has(repo.full_name)) {
-    renderWorkbenchFiles(repo, state.treeCache.get(repo.full_name));
-  } else {
-    els.wbFilesStatus.textContent = 'Click "Load Live Tree" to inspect files directly from GitHub API.';
-    els.wbFilesList.innerHTML = "";
+    renderDialogFiles(state.treeCache.get(repo.full_name));
   }
+
+  els.dialog.showModal();
 }
 
-function renderWorkbenchFiles(repo, items) {
-  els.wbFilesStatus.textContent = `${items.length} root entries in ${repo.full_name}`;
-  els.wbFilesList.innerHTML = items
+function renderDialogFiles(items) {
+  els.loadFilesBtn.textContent = `${items.length} root entries loaded`;
+  els.dialogFiles.innerHTML = items
     .map(
       (item) => `
-      <li class="wb-file-row">
+      <li>
         <a href="${escapeHtml(item.html_url)}" target="_blank" rel="noopener noreferrer">
           ${escapeHtml(item.type === "dir" ? `${item.name}/` : item.name)}
         </a>
-        <span>${escapeHtml(item.type === "dir" ? "dir" : formatCodeSize(item.size))}</span>
+        <span>${escapeHtml(item.type === "dir" ? "DIR" : formatCodeSize(item.size))}</span>
       </li>
     `
     )
     .join("");
 }
 
-async function loadLiveWorkbenchFiles() {
-  const repo = state.repos.find((r) => r.name === state.selectedRepoName);
+async function loadLiveFiles() {
+  const repo = state.activeRepo;
   if (!repo) return;
   if (state.treeCache.has(repo.full_name)) {
-    renderWorkbenchFiles(repo, state.treeCache.get(repo.full_name));
+    renderDialogFiles(state.treeCache.get(repo.full_name));
     return;
   }
 
-  els.wbLoadFiles.disabled = true;
-  els.wbFilesStatus.textContent = `Fetching root tree for ${repo.full_name}...`;
+  els.loadFilesBtn.disabled = true;
+  els.loadFilesBtn.textContent = "Loading from GitHub...";
 
   try {
     const res = await fetch(`https://api.github.com/repos/${repo.full_name}/contents`);
@@ -282,218 +319,11 @@ async function loadLiveWorkbenchFiles() {
       return a.type === "dir" ? -1 : 1;
     });
     state.treeCache.set(repo.full_name, sorted);
-    renderWorkbenchFiles(repo, sorted);
+    renderDialogFiles(sorted);
   } catch (_) {
-    els.wbFilesStatus.textContent = "GitHub API unavailable or rate-limited right now.";
-  } finally {
-    els.wbLoadFiles.disabled = false;
+    els.loadFilesBtn.textContent = "GitHub API unavailable — retry";
+    els.loadFilesBtn.disabled = false;
   }
-}
-
-function selectWorkbenchRepo(name, scrollToStage = false) {
-  state.selectedRepoName = name;
-  renderWorkbenchList();
-  renderWorkbenchStage();
-  if (scrollToStage) {
-    document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-/* ---------- Catalog Filtering & Rendering ---------- */
-function renderLanguageFilters() {
-  const langs = ["All", ...new Set(state.repos.map((r) => r.language).filter(Boolean))];
-  els.languageFilters.innerHTML = langs
-    .map((lang) => {
-      const active = state.language === lang;
-      const color = LANGUAGE_COLORS[lang] || LANGUAGE_COLORS.Other;
-      const dot =
-        lang === "All"
-          ? ""
-          : `<span class="lang-dot" style="background-color: ${color};" aria-hidden="true"></span>`;
-      return `
-        <button
-          type="button"
-          class="pill ${active ? "is-active" : ""}"
-          data-lang="${escapeHtml(lang)}"
-          aria-pressed="${active}"
-        >
-          ${dot}
-          <span>${escapeHtml(lang === "All" ? "All Languages" : lang)}</span>
-        </button>
-      `;
-    })
-    .join("");
-}
-
-function syncDomainButtons() {
-  els.domainFilters.querySelectorAll("[data-domain]").forEach((btn) => {
-    if (btn.dataset.domain === "All") btn.textContent = `All (${state.repos.length})`;
-    const active = btn.dataset.domain === state.domain;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-}
-
-function getFilteredRepos() {
-  const q = state.search.trim().toLowerCase();
-  const filtered = state.repos.filter((repo) => {
-    if (state.domain !== "All" && repo.domain !== state.domain) return false;
-    if (state.language !== "All" && repo.language !== state.language) return false;
-    if (!q) return true;
-
-    const haystack = [
-      repo.name,
-      repo.domain,
-      repo.language,
-      repo.tagline,
-      repo.summary,
-      ...(repo.stack || []),
-      ...(repo.highlights || []),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(q);
-  });
-
-  return filtered.sort((a, b) => {
-    if (state.sort === "name") return a.name.localeCompare(b.name);
-    if (state.sort === "size") return getRepoBytes(b) - getRepoBytes(a);
-    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
-  });
-}
-
-function renderCatalog() {
-  const visible = getFilteredRepos();
-  els.resultsLive.textContent = `Showing ${visible.length} of ${state.repos.length} starred repositories`;
-
-  if (visible.length === 0) {
-    els.repoGrid.hidden = true;
-    els.repoTableWrap.hidden = true;
-    els.emptyState.hidden = false;
-    return;
-  }
-
-  els.emptyState.hidden = true;
-  els.repoGrid.hidden = state.view !== "grid";
-  els.repoTableWrap.hidden = state.view !== "table";
-
-  els.repoGrid.innerHTML = visible
-    .map((repo) => {
-      const color = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
-      const tagsHtml = (repo.stack || [])
-        .slice(0, 4)
-        .map((t) => `<li>${escapeHtml(t)}</li>`)
-        .join("");
-      return `
-        <article class="repo-card">
-          <div class="card-head">
-            <div class="card-kicker">
-              <span>${escapeHtml(repo.domain)}</span>
-              <span>★ ${repo.stars}</span>
-            </div>
-            <h3 class="card-title">
-              <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(repo.name)}
-              </a>
-            </h3>
-            <div class="card-meta">
-              <span class="repo-lang">
-                <span class="lang-dot" style="background-color: ${color};" aria-hidden="true"></span>
-                <span>${escapeHtml(repo.language || "Multi")}</span>
-              </span>
-              <span>${escapeHtml(formatCodeSize(getRepoBytes(repo)))}</span>
-              <span>${escapeHtml(formatDate(repo.updated_at))}</span>
-            </div>
-          </div>
-
-          <div class="card-body">
-            <p class="card-desc">${escapeHtml(repo.tagline)}</p>
-            <ul class="card-tags" aria-label="Tech stack">${tagsHtml}</ul>
-          </div>
-
-          <div class="card-foot">
-            <button type="button" class="btn-secondary btn-sm inspect-in-wb" data-repo-name="${escapeHtml(repo.name)}">
-              Inspect in Workbench
-            </button>
-            <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">
-              GitHub ↗
-            </a>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  els.repoTableBody.innerHTML = visible
-    .map((repo) => {
-      const color = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
-      return `
-        <tr>
-          <td>
-            <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="table-name">
-              ${escapeHtml(repo.name)}
-            </a>
-            <span class="table-desc">${escapeHtml(repo.tagline)}</span>
-          </td>
-          <td>${escapeHtml(repo.domain)}</td>
-          <td>
-            <span class="repo-lang">
-              <span class="lang-dot" style="background-color: ${color};" aria-hidden="true"></span>
-              <span>${escapeHtml(repo.language || "Multi")}</span>
-            </span>
-          </td>
-          <td>${escapeHtml((repo.stack || []).slice(0, 3).join(", "))}</td>
-          <td>${escapeHtml(formatCodeSize(getRepoBytes(repo)))}</td>
-          <td>${escapeHtml(formatDate(repo.updated_at))}</td>
-          <td>
-            <button type="button" class="btn-secondary btn-xs inspect-in-wb" data-repo-name="${escapeHtml(repo.name)}">Inspect</button>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-/* ---------- Command Palette ---------- */
-function renderCmdResults(query) {
-  const q = query.trim().toLowerCase();
-  const repoActions = state.repos.map((r) => ({
-    label: r.name,
-    sub: `${r.domain} · ${r.language}`,
-    action: () => selectWorkbenchRepo(r.name, true),
-  }));
-
-  const utilityActions = [
-    { label: "Copy Email: badalkumar6362@gmail.com", sub: "Contact", action: copyEmail },
-    { label: "Sync Live from GitHub", sub: "GitHub API", action: syncFromGitHub },
-    { label: "Toggle Light / Dark Theme", sub: "Theme", action: toggleTheme },
-  ];
-
-  const all = [...repoActions, ...utilityActions].filter((item) =>
-    !q ? true : `${item.label} ${item.sub}`.toLowerCase().includes(q)
-  );
-
-  els.cmdResults.innerHTML = all
-    .map(
-      (item, i) => `
-      <li role="option" aria-selected="false">
-        <button type="button" class="cmd-item" data-cmd-idx="${i}">
-          <span>${escapeHtml(item.label)}</span>
-          <span class="cmd-sub">${escapeHtml(item.sub)}</span>
-        </button>
-      </li>
-    `
-    )
-    .join("");
-
-  els.cmdResults._items = all;
-}
-
-function openCmdPalette() {
-  els.cmdInput.value = "";
-  renderCmdResults("");
-  els.cmdDialog.showModal();
-  els.cmdInput.focus();
 }
 
 function setupDialogDismissFallback(dialogEl) {
@@ -507,7 +337,6 @@ function setupDialogDismissFallback(dialogEl) {
         event.clientY > rect.bottom
       );
     };
-
     let pressedOutside = false;
     dialogEl.addEventListener("pointerdown", (event) => {
       pressedOutside = isOutside(event, dialogEl);
@@ -516,66 +345,11 @@ function setupDialogDismissFallback(dialogEl) {
       if (pressedOutside && isOutside(event, dialogEl)) dialogEl.close();
     });
   }
-
   dialogEl.addEventListener("close", () => {
     dialogEl.returnValue = "";
   });
 }
 
-/* ---------- Theme & Utilities ---------- */
-function getSystemScheme() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function getRenderedScheme() {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta?.content === "light" || meta?.content === "dark") return meta.content;
-  return getSystemScheme();
-}
-
-function applyThemeOverride(value) {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (!meta) return;
-  meta.content = value ?? "light dark";
-  try {
-    if (value) localStorage.setItem("color-scheme", value);
-    else localStorage.removeItem("color-scheme");
-  } catch (_) {}
-}
-
-function toggleTheme() {
-  const current = getRenderedScheme();
-  const target = current === "dark" ? "light" : "dark";
-  const system = getSystemScheme();
-  if (target === system) {
-    applyThemeOverride(null);
-    showToast(`Theme synced to system (${system})`);
-  } else {
-    applyThemeOverride(target);
-    showToast(`Switched to ${target} theme`);
-  }
-}
-
-async function copyEmail() {
-  try {
-    await navigator.clipboard.writeText(GITHUB_USER.email);
-    showToast("Copied badalkumar6362@gmail.com");
-  } catch (_) {
-    showToast("Copy failed — badalkumar6362@gmail.com");
-  }
-}
-
-function setView(viewName) {
-  state.view = viewName;
-  els.viewButtons.forEach((btn) => {
-    const active = btn.dataset.view === viewName;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-  renderCatalog();
-}
-
-/* ---------- Live GitHub Sync ---------- */
 function mergeLiveStarredRepos(liveList) {
   const curatedByFullName = new Map(STARRED_REPOS.map((r) => [r.full_name.toLowerCase(), r]));
   return liveList.map((gh) => {
@@ -602,7 +376,7 @@ function mergeLiveStarredRepos(liveList) {
       updated_at: gh.updated_at,
       tagline: gh.description || `Starred GitHub repository (${gh.full_name}).`,
       summary: gh.description || `Starred GitHub repository (${gh.full_name}) synced live from GitHub API.`,
-      stack: [gh.language, ...(gh.topics || [])].filter(Boolean).slice(0, 5),
+      stack: [gh.language, ...(gh.topics || [])].filter(Boolean).slice(0, 4),
       pipeline: ["GitHub Repository", "Source Modules", "Build"],
       highlights: [`Live-synced from GitHub (${gh.full_name}).`],
     };
@@ -610,9 +384,8 @@ function mergeLiveStarredRepos(liveList) {
 }
 
 async function syncFromGitHub() {
-  els.syncBtn.classList.add("is-spinning");
   els.syncBtn.disabled = true;
-  els.syncStatus.textContent = "Syncing live starred repositories from GitHub...";
+  els.syncStatus.textContent = "SYNCING WITH GITHUB...";
 
   try {
     const [userRes, starredRes] = await Promise.all([
@@ -622,7 +395,7 @@ async function syncFromGitHub() {
     if (!userRes.ok || !starredRes.ok) throw new Error(`HTTP ${starredRes.status}`);
 
     const [userData, starredData] = await Promise.all([userRes.json(), starredRes.json()]);
-    state.user = { ...state.user, ...userData, avatar_url: GITHUB_USER.avatar_url };
+    state.user = { ...state.user, ...userData };
     state.repos = mergeLiveStarredRepos(starredData);
 
     try {
@@ -632,154 +405,84 @@ async function syncFromGitHub() {
       );
     } catch (_) {}
 
-    renderTelemetry();
-    renderWorkbenchList();
-    renderWorkbenchStage();
-    renderLanguageFilters();
-    syncDomainButtons();
-    renderCatalog();
-
-    els.syncStatus.textContent = `Live synced · ${state.repos.length} starred repositories`;
+    renderProjects();
+    els.syncStatus.textContent = `LIVE SYNCED · ${state.repos.length} STARRED REPOS`;
     showToast(`Synced ${state.repos.length} starred repositories`);
   } catch (_) {
-    els.syncStatus.textContent = `Verified against github.com/badal6362 · ${state.repos.length} starred repositories`;
+    els.syncStatus.textContent = `VERIFIED SNAPSHOT · ${state.repos.length} REPOS`;
     showToast("GitHub API unavailable — showing verified snapshot");
   } finally {
-    els.syncBtn.classList.remove("is-spinning");
     els.syncBtn.disabled = false;
   }
 }
 
-/* ---------- Events ---------- */
 function bindEvents() {
-  els.langDonut.addEventListener("click", (event) => {
-    const slice = event.target.closest("[data-slice-lang]");
-    if (!slice) return;
-    const lang = slice.dataset.sliceLang;
-    const existsInFilter = [...els.languageFilters.querySelectorAll("[data-lang]")].some(
-      (b) => b.dataset.lang === lang
-    );
-    if (!existsInFilter) {
-      showToast(`${lang} is used across multiple projects`);
-      return;
+  els.menuToggle.addEventListener("click", () => {
+    const expanded = els.menuToggle.getAttribute("aria-expanded") === "true";
+    els.menuToggle.setAttribute("aria-expanded", String(!expanded));
+    els.siteNav.classList.toggle("is-open", !expanded);
+  });
+
+  els.siteNav.addEventListener("click", (event) => {
+    if (event.target.tagName === "A") {
+      els.menuToggle.setAttribute("aria-expanded", "false");
+      els.siteNav.classList.remove("is-open");
     }
-    state.language = state.language === lang ? "All" : lang;
-    renderLanguageFilters();
-    renderCatalog();
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
   });
 
-  els.wbRepoList.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-select-repo]");
+  els.projectFilters.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-filter]");
     if (!btn) return;
-    selectWorkbenchRepo(btn.dataset.selectRepo, false);
+    state.selectedSkill = "";
+    els.skillTree.querySelectorAll(".skill-node").forEach((n) => n.classList.remove("is-selected"));
+    state.filter = btn.dataset.filter;
+    renderProjects();
   });
 
-  els.wbLoadFiles.addEventListener("click", loadLiveWorkbenchFiles);
+  els.skillTree.addEventListener("click", (event) => {
+    const node = event.target.closest(".skill-node");
+    if (!node) return;
+    const skill = node.dataset.skill;
+    const clearing = state.selectedSkill === skill;
+    els.skillTree.querySelectorAll(".skill-node").forEach((n) => n.classList.remove("is-selected"));
+    if (clearing) {
+      state.selectedSkill = "";
+    } else {
+      state.selectedSkill = skill;
+      node.classList.add("is-selected");
+      document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+    }
+    renderProjects();
+  });
 
-  els.wbCopyClone.addEventListener("click", async () => {
-    const repo = state.repos.find((r) => r.name === state.selectedRepoName);
-    if (!repo) return;
+  els.projectGrid.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-project]");
+    if (!btn) return;
+    openProjectDialog(btn.dataset.project);
+  });
+
+  els.dialogCloseBtn.addEventListener("click", () => els.dialog.close());
+  els.loadFilesBtn.addEventListener("click", loadLiveFiles);
+
+  els.copyCloneBtn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(`git clone ${repo.html_url}.git`);
-      showToast(`Copied clone URL for ${repo.name}`);
+      await navigator.clipboard.writeText(els.dialogCloneCmd.textContent);
+      showToast("Clone command copied");
     } catch (_) {
       showToast("Copy failed");
     }
   });
 
-  let searchTimer = null;
-  els.searchInput.addEventListener("input", () => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      state.search = els.searchInput.value;
-      renderCatalog();
-    }, 100);
+  els.copyEmailBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(GITHUB_USER.email);
+      showToast("Copied badalkumar6362@gmail.com");
+    } catch (_) {
+      showToast("Copy failed — badalkumar6362@gmail.com");
+    }
   });
 
-  els.sortSelect.addEventListener("change", () => {
-    state.sort = els.sortSelect.value;
-    renderCatalog();
-  });
-
-  els.viewButtons.forEach((btn) => {
-    btn.addEventListener("click", () => setView(btn.dataset.view));
-  });
-
-  els.domainFilters.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-domain]");
-    if (!btn) return;
-    state.domain = btn.dataset.domain;
-    syncDomainButtons();
-    renderCatalog();
-  });
-
-  els.languageFilters.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-lang]");
-    if (!btn) return;
-    state.language = btn.dataset.lang;
-    renderLanguageFilters();
-    renderCatalog();
-  });
-
-  els.resetFiltersBtn.addEventListener("click", () => {
-    state.domain = "All";
-    state.language = "All";
-    state.search = "";
-    els.searchInput.value = "";
-    syncDomainButtons();
-    renderLanguageFilters();
-    renderCatalog();
-  });
-
-  const handleInspect = (event) => {
-    const btn = event.target.closest(".inspect-in-wb");
-    if (btn) selectWorkbenchRepo(btn.dataset.repoName, true);
-  };
-  els.repoGrid.addEventListener("click", handleInspect);
-  els.repoTableBody.addEventListener("click", handleInspect);
-
-  els.copyEmailBtn.addEventListener("click", copyEmail);
   els.syncBtn.addEventListener("click", syncFromGitHub);
-  els.themeToggle.addEventListener("click", toggleTheme);
-
-  els.openCmdBtn.addEventListener("click", openCmdPalette);
-  els.cmdCloseBtn.addEventListener("click", () => els.cmdDialog.close());
-  els.cmdInput.addEventListener("input", () => renderCmdResults(els.cmdInput.value));
-  els.cmdResults.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-cmd-idx]");
-    if (!btn) return;
-    const item = els.cmdResults._items?.[Number(btn.dataset.cmdIdx)];
-    els.cmdDialog.close();
-    item?.action();
-  });
-
-  window.addEventListener("storage", (event) => {
-    if (event.key === "color-scheme") {
-      const val = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "light dark";
-      const meta = document.querySelector('meta[name="color-scheme"]');
-      if (meta) meta.content = val;
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      if (els.cmdDialog.open) els.cmdDialog.close();
-      else openCmdPalette();
-      return;
-    }
-
-    if (
-      event.key === "/" &&
-      document.activeElement?.tagName !== "INPUT" &&
-      document.activeElement?.tagName !== "TEXTAREA" &&
-      !els.cmdDialog.open
-    ) {
-      event.preventDefault();
-      els.searchInput.focus();
-    }
-  });
 }
 
 function hydrateCachedSync() {
@@ -789,7 +492,7 @@ function hydrateCachedSync() {
     const parsed = JSON.parse(raw);
     const ageMs = Date.now() - (parsed.timestamp || 0);
     if (ageMs < 1000 * 60 * 30 && Array.isArray(parsed.repos) && parsed.repos.length > 0) {
-      state.user = { ...(parsed.user || state.user), avatar_url: GITHUB_USER.avatar_url };
+      state.user = parsed.user || state.user;
       state.repos = parsed.repos;
     }
   } catch (_) {}
@@ -797,13 +500,8 @@ function hydrateCachedSync() {
 
 function init() {
   hydrateCachedSync();
-  setupDialogDismissFallback(els.cmdDialog);
-  renderTelemetry();
-  renderWorkbenchList();
-  renderWorkbenchStage();
-  renderLanguageFilters();
-  syncDomainButtons();
-  renderCatalog();
+  setupDialogDismissFallback(els.dialog);
+  renderProjects();
   bindEvents();
 }
 

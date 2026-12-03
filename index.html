@@ -1,383 +1,319 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Badal Kumar B — Software Engineer &amp; Starred Projects</title>
-  <meta name="description" content="Engineering portfolio of Badal Kumar B (@badal6362): interactive architecture workbench, language analytics, and 9 starred GitHub repositories.">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      const savedTheme = localStorage.getItem("color-scheme");
-      if (savedTheme === "light" || savedTheme === "dark") {
-        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
-      }
-    } catch (_) {}
-  </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d14'/%3E%3Cpath d='M9 10h8a4 4 0 0 1 0 8H9V10zm0 8h9a4 4 0 0 1 0 8H9v-8z' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fira+Code:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <a href="#hero-heading" class="skip-link visually-hidden">Skip to main content</a>
-
-  <header class="navbar">
-    <div class="navbar-inner">
-      <a href="#top" class="brand">
-        <img src="assets/badal-portrait.jpg" alt="Badal Kumar B" width="36" height="36" class="brand-img">
-        <span class="brand-meta">
-          <strong>Badal Kumar B</strong>
-          <span>@badal6362</span>
-        </span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#workbench">Workbench</a>
-        <a href="#catalog">All Projects</a>
-        <a href="#stack">Tech Stack</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button type="button" id="open-cmd-btn" class="cmd-btn" aria-label="Open command palette">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <span class="hide-sm">Search</span>
-          <kbd>Ctrl K</kbd>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Badal Kumar B — software developer building enterprise Java backends, MySQL analytics warehouses, AI & Web3 agents, and modern web applications."
+    />
+    <meta name="theme-color" content="#0b0d11" />
+    <title>Badal Kumar B — Developer Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230b0d11'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Inter,sans-serif' font-weight='600' font-size='15' fill='%23b7c9dc'%3EB.%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="wordmark" href="#home" aria-label="Badal Kumar B, home">Badal<span>.</span></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="menu-toggle-label">Menu</span>
+          <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
         </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact" class="nav-contact">Contact</a>
+        </nav>
+      </header>
 
-        <button type="button" id="sync-github-btn" class="action-btn" aria-describedby="sync-status">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
-          </svg>
-          <span class="hide-sm">Sync</span>
-        </button>
-
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
-          <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-          </svg>
-          <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top">
-    <!-- Hero Stage -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-grid">
-        <div class="hero-left">
-          <div class="hero-status">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Bengaluru, India · Open to Software Engineering Roles</span>
+      <main id="main">
+        <section class="hero section-wrap" id="home">
+          <div class="hero-copy">
+            <p class="eyebrow">SOFTWARE DEVELOPER <span>·</span> BACKEND, DATA &amp; AI</p>
+            <h1>Badal Kumar<br /><span>B.</span></h1>
+            <p class="hero-intro">
+              I build practical software across enterprise Java backends, analytical SQL warehouses,
+              AI &amp; Web3 systems, and modern web applications. Explore my 9 starred repositories below.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#projects">View starred projects <span aria-hidden="true">↓</span></a>
+              <a class="button button-outline" href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+              <a class="button button-quiet" href="#contact">Get in touch</a>
+            </div>
           </div>
 
-          <h1 id="hero-heading" tabindex="-1">
-            Badal Kumar B
-          </h1>
-          <p class="hero-subtitle">
-            Building Spring Boot enterprise backends, MySQL analytical warehouses, and AI &amp; Web3 systems.
-          </p>
-
-          <p class="hero-desc" id="profile-bio">
-            Passionate about learning software development and building better solutions every day. Explore an interactive workbench of my <strong>9 starred GitHub repositories</strong> with live architecture diagrams, codebase analytics, and source file inspection.
-          </p>
-
-          <div class="hero-cta">
-            <a href="#workbench" class="btn-primary">
-              <span>Launch Project Workbench</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-              </svg>
-            </a>
-            <a href="mailto:badalkumar6362@gmail.com" class="btn-secondary">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-              </svg>
-              <span>badalkumar6362@gmail.com</span>
-            </a>
-            <button type="button" id="copy-email-btn" class="btn-ghost" aria-label="Copy email badalkumar6362@gmail.com">
-              Copy Email
-            </button>
-          </div>
-
-          <div class="hero-kpis">
-            <div class="kpi">
-              <strong id="stat-starred">9</strong>
-              <span>Starred Flagships</span>
-            </div>
-            <div class="kpi">
-              <strong id="stat-public">15</strong>
-              <span>Public Repos</span>
-            </div>
-            <div class="kpi">
-              <strong id="total-kb-label">1.2 MB</strong>
-              <span>Analyzed Code</span>
-            </div>
-            <div class="kpi">
-              <strong id="stat-languages">6</strong>
-              <span>Languages</span>
-            </div>
-          </div>
-          <p id="sync-status" class="sync-caption" aria-live="polite">
-            Verified against github.com/badal6362 · 9 starred repositories
-          </p>
-        </div>
-
-        <div class="hero-right">
-          <div class="portrait-card">
-            <figure class="portrait-box">
+          <aside class="hero-aside" aria-label="Developer profile and current focus">
+            <figure class="hero-portrait">
               <img
                 id="profile-avatar"
                 src="assets/badal-portrait.jpg"
                 alt="Portrait of Badal Kumar B"
-                width="420"
-                height="520"
-              >
+                width="360"
+                height="450"
+              />
             </figure>
-            <div class="portrait-footer">
-              <div>
-                <strong>Badal Kumar B</strong>
-                <span>github.com/badal6362</span>
+            <span class="aside-label">CURRENT FOCUS</span>
+            <h2>Thoughtful software,<br />built to be useful.</h2>
+            <p>Spring Boot · MySQL Analytics · Web3 &amp; AI</p>
+            <span class="aside-location">Bengaluru, India · @badal6362</span>
+          </aside>
+        </section>
+
+        <section class="section-wrap profile-section" id="about">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-number">01</span> ABOUT ME</p>
+            <span class="section-side-label">A LITTLE ABOUT MY WORK</span>
+          </div>
+          <div class="profile-layout">
+            <div class="profile-title">
+              <h2>Curious by nature.<br /><span>Builder by choice.</span></h2>
+              <p class="profile-id">BADAL KUMAR B · BENGALURU</p>
+            </div>
+            <div class="profile-content">
+              <p class="profile-bio" id="profile-bio">
+                Passionate about learning software development and building better solutions every day.
+                Across my starred repositories, I focus on designing reliable full-stack Java platforms
+                with Spring Boot, analytical MySQL 8.0 star-schema data warehouses with Python &amp; Streamlit,
+                verifiable EIP-712 Solidity financial agents, and local-first web &amp; Android applications.
+              </p>
+              <div class="profile-facts">
+                <div><span>FULL NAME</span><strong>Badal Kumar B</strong></div>
+                <div><span>GITHUB</span><strong>@badal6362 · 15 Public · 9 Starred</strong></div>
+                <div><span>EMAIL</span><strong>badalkumar6362@gmail.com</strong></div>
+                <div><span>LOCATION</span><strong>Bengaluru, India</strong></div>
+                <div><span>CORE STACK</span><strong>Java 17 · Spring Boot · Python · MySQL 8.0 · TypeScript</strong></div>
+                <div><span>ENGINEERING FOCUS</span><strong>Backend Systems · Data Analytics · Web3 &amp; Web Apps</strong></div>
               </div>
-              <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer" class="gh-pill">
-                GitHub ↗
-              </a>
+            </div>
+          </div>
+          <div class="additional-details">
+            <h3 class="eyebrow">AT A GLANCE</h3>
+            <div class="record-grid">
+              <article class="record-card">
+                <p class="record-label">STARRED SHOWCASE</p>
+                <h2><span id="stat-starred">09</span> Flagship Builds</h2>
+                <p>Curated projects across Java, Python, TypeScript, Solidity, and Android</p>
+              </article>
+              <article class="record-card">
+                <p class="record-label">GITHUB PROFILE</p>
+                <h2><span id="stat-public">15</span> Public Repos</h2>
+                <p>Live-syncable with GitHub REST API (<span id="total-kb-label">1.2 MB</span> tracked code)</p>
+              </article>
+              <article class="record-card">
+                <p class="record-label">PHILOSOPHY</p>
+                <h2>Build. Learn. Repeat.</h2>
+                <p>Clean schemas, verifiable backends, and practical interfaces.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="skills-section" id="skills">
+          <div class="section-wrap skills-inner">
+            <div class="section-heading">
+              <p class="eyebrow"><span class="section-number">02</span> TECHNICAL SKILLS</p>
+              <span class="section-side-label">TOOLS I WORK WITH</span>
+            </div>
+            <div class="skills-intro">
+              <h2>Technical<br /><span>toolkit.</span></h2>
+              <p>Technologies directly used across my starred repositories. Click any skill to filter matching projects below.</p>
+            </div>
+            <div class="skill-tree" id="skill-tree">
+              <div class="skill-branch">
+                <h3><span class="branch-marker">01</span> PROGRAMMING LANGUAGES</h3>
+                <div class="skill-nodes">
+                  <button class="skill-node" type="button" data-skill="Java">Java</button>
+                  <button class="skill-node" type="button" data-skill="Python">Python</button>
+                  <button class="skill-node" type="button" data-skill="TypeScript">TypeScript</button>
+                  <button class="skill-node" type="button" data-skill="JavaScript">JavaScript</button>
+                  <button class="skill-node" type="button" data-skill="Solidity">Solidity</button>
+                  <button class="skill-node" type="button" data-skill="SQL">SQL</button>
+                </div>
+              </div>
+              <div class="skill-branch">
+                <h3><span class="branch-marker">02</span> BACKEND &amp; FRAMEWORKS</h3>
+                <div class="skill-nodes">
+                  <button class="skill-node" type="button" data-skill="Spring Boot">Spring Boot 3</button>
+                  <button class="skill-node" type="button" data-skill="Spring Security">Spring Security</button>
+                  <button class="skill-node" type="button" data-skill="JPA">Spring Data JPA</button>
+                  <button class="skill-node" type="button" data-skill="Hibernate">Hibernate</button>
+                  <button class="skill-node" type="button" data-skill="WebSocket">WebSocket / STOMP</button>
+                  <button class="skill-node" type="button" data-skill="Thymeleaf">Thymeleaf</button>
+                </div>
+              </div>
+              <div class="skill-branch">
+                <h3><span class="branch-marker">03</span> DATABASES &amp; ANALYTICS</h3>
+                <div class="skill-nodes">
+                  <button class="skill-node" type="button" data-skill="MySQL">MySQL 8.0</button>
+                  <button class="skill-node" type="button" data-skill="PostgreSQL">PostgreSQL</button>
+                  <button class="skill-node" type="button" data-skill="SQLite">SQLite</button>
+                  <button class="skill-node" type="button" data-skill="SQLAlchemy">SQLAlchemy</button>
+                  <button class="skill-node" type="button" data-skill="Streamlit">Streamlit</button>
+                  <button class="skill-node" type="button" data-skill="Plotly">Plotly</button>
+                </div>
+              </div>
+              <div class="skill-branch">
+                <h3><span class="branch-marker">04</span> WEB3, FRONTEND &amp; MOBILE</h3>
+                <div class="skill-nodes">
+                  <button class="skill-node" type="button" data-skill="EIP-712">EIP-712</button>
+                  <button class="skill-node" type="button" data-skill="Hardhat">Hardhat</button>
+                  <button class="skill-node" type="button" data-skill="HTML5">HTML5</button>
+                  <button class="skill-node" type="button" data-skill="CSS3">CSS3</button>
+                  <button class="skill-node" type="button" data-skill="Android">Android SDK</button>
+                  <button class="skill-node" type="button" data-skill="localStorage">localStorage</button>
+                </div>
+              </div>
+              <div class="skill-branch">
+                <h3><span class="branch-marker">05</span> DATA SCIENCE &amp; TESTING</h3>
+                <div class="skill-nodes">
+                  <button class="skill-node" type="button" data-skill="ETL">Python ETL</button>
+                  <button class="skill-node" type="button" data-skill="SciPy">SciPy / NumPy</button>
+                  <button class="skill-node" type="button" data-skill="Window">Window Functions</button>
+                  <button class="skill-node" type="button" data-skill="Pytest">Pytest</button>
+                </div>
+              </div>
+              <div class="skill-branch">
+                <h3><span class="branch-marker">06</span> DEVOPS &amp; TOOLING</h3>
+                <div class="skill-nodes">
+                  <button class="skill-node" type="button" data-skill="Docker">Docker</button>
+                  <button class="skill-node" type="button" data-skill="Compose">Docker Compose</button>
+                  <button class="skill-node" type="button" data-skill="Maven">Maven</button>
+                  <button class="skill-node" type="button" data-skill="Gradle">Gradle</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-wrap projects-section" id="projects">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-number">03</span> STARRED REPOSITORIES</p>
+            <span class="section-side-label" id="sync-status" aria-live="polite">SYNCED · 9 STARRED REPOS</span>
+          </div>
+          <div class="projects-title-row">
+            <h2>Starred<br /><span>projects.</span></h2>
+            <div class="projects-controls-right">
+              <div class="project-filters" id="project-filters" role="group" aria-label="Filter starred projects">
+                <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">ALL <span>09</span></button>
+                <button class="filter-button" type="button" data-filter="java" aria-pressed="false">JAVA &amp; SPRING <span>03</span></button>
+                <button class="filter-button" type="button" data-filter="data-ai" aria-pressed="false">DATA &amp; AI <span>03</span></button>
+                <button class="filter-button" type="button" data-filter="web-mobile" aria-pressed="false">WEB &amp; MOBILE <span>03</span></button>
+              </div>
+              <button class="sync-button" id="sync-github-btn" type="button">
+                <span>SYNC GITHUB</span>
+              </button>
             </div>
           </div>
 
-          <div class="chart-card" aria-label="Interactive codebase language chart">
-            <div class="chart-head">
-              <h2>Codebase Mix</h2>
-              <span class="chart-hint">Click slice to filter</span>
-            </div>
-            <div class="donut-layout">
-              <svg id="lang-donut" class="donut-svg" viewBox="0 0 160 160" role="img" aria-label="Language distribution chart"></svg>
-              <ul id="hero-lang-legend" class="donut-legend"></ul>
-            </div>
+          <p class="active-filter-note" id="active-filter-note" hidden></p>
+
+          <div class="project-grid" id="project-grid"></div>
+
+          <p class="project-disclaimer">
+            Every card above reflects live metadata and verified repository architecture from
+            <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer">github.com/badal6362?tab=stars</a>.
+          </p>
+        </section>
+
+        <section class="section-wrap contact-section" id="contact">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-number">04</span> CONTACT</p>
+            <span class="section-side-label">GET IN TOUCH</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Split-Pane Engineering Workbench -->
-    <section id="workbench" class="workbench-section" aria-labelledby="workbench-heading">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker">Interactive System Explorer</p>
-          <h2 id="workbench-heading">Starred Repository Workbench</h2>
-        </div>
-        <p class="section-hint">Select any repository on the left to inspect its architecture graph, stack metrics, and live GitHub files.</p>
-      </div>
-
-      <div class="workbench">
-        <aside class="wb-sidebar" aria-label="Select starred repository">
-          <div class="wb-sidebar-head">
-            <span>Starred Index</span>
-            <span id="wb-count" class="wb-count">9</span>
-          </div>
-          <ul id="wb-repo-list" class="wb-list" role="listbox" aria-label="Starred repositories"></ul>
-        </aside>
-
-        <div class="wb-stage" id="wb-stage" aria-live="polite">
-          <div class="wb-stage-top">
+          <div class="contact-main">
             <div>
-              <div class="wb-badges">
-                <span id="wb-domain" class="wb-domain">Domain</span>
-                <span id="wb-stars" class="wb-stars">★ 1</span>
-                <span id="wb-size" class="wb-size">0 KB</span>
-              </div>
-              <h3 id="wb-title">Repository Name</h3>
-              <p id="wb-slug" class="wb-slug">badal6362/repo</p>
+              <p class="contact-overline">OPEN TO SOFTWARE ENGINEERING OPPORTUNITIES</p>
+              <h2>Let's build<br /><span>something real.</span></h2>
+              <p class="availability-note">
+                Interested in backend engineering, data analytics systems, or full-stack product builds.
+                Reach out directly via email or explore my repositories on GitHub.
+              </p>
             </div>
-            <div class="wb-top-actions">
-              <button type="button" id="wb-copy-clone" class="btn-ghost btn-sm">Copy Clone</button>
-              <a id="wb-gh-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">
-                Open Repo ↗
+            <div class="contact-cta-group">
+              <a class="contact-email" href="mailto:badalkumar6362@gmail.com">
+                <span>badalkumar6362@gmail.com</span>
+                <span aria-hidden="true">↗</span>
               </a>
+              <button class="button button-outline" id="copy-email-btn" type="button">
+                Copy Email Address
+              </button>
             </div>
           </div>
-
-          <p id="wb-summary" class="wb-summary"></p>
-
-          <div class="wb-diagram-box">
-            <div class="wb-box-label">System Architecture Pipeline</div>
-            <div id="wb-diagram" class="arch-diagram" aria-label="Architecture execution flow"></div>
+          <div class="contact-links">
+            <a href="mailto:badalkumar6362@gmail.com">
+              <span>EMAIL</span>
+              <strong>badalkumar6362@gmail.com</strong>
+              <i aria-hidden="true">↗</i>
+            </a>
+            <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer">
+              <span>STARRED REPOS</span>
+              <strong>github.com/badal6362?tab=stars</strong>
+              <i aria-hidden="true">↗</i>
+            </a>
+            <a href="https://github.com/badal6362?tab=repositories" target="_blank" rel="noopener noreferrer">
+              <span>ALL REPOSITORIES</span>
+              <strong>github.com/badal6362?tab=repositories</strong>
+              <i aria-hidden="true">↗</i>
+            </a>
           </div>
+        </section>
+      </main>
 
-          <div class="wb-split-details">
-            <div class="wb-panel">
-              <div class="wb-box-label">Key Engineering Highlights</div>
-              <ul id="wb-highlights" class="wb-highlights"></ul>
-            </div>
-
-            <div class="wb-panel">
-              <div class="wb-panel-head">
-                <span class="wb-box-label">Repository Root Files</span>
-                <button type="button" id="wb-load-files" class="btn-ghost btn-xs">Load Live Tree</button>
-              </div>
-              <p id="wb-files-status" class="wb-files-note">Click "Load Live Tree" to inspect files directly from GitHub API.</p>
-              <ul id="wb-files-list" class="wb-files"></ul>
-            </div>
-          </div>
-
-          <div class="wb-lang-strip">
-            <div class="wb-box-label">Language Breakdown</div>
-            <div id="wb-lang-bar" class="lang-bar"></div>
-            <ul id="wb-lang-legend" class="donut-legend"></ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Filterable Full Catalog -->
-    <section id="catalog" class="catalog-section" aria-labelledby="catalog-heading">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker">Complete Showcase</p>
-          <h2 id="catalog-heading">Filter &amp; Compare All Starred Builds</h2>
-        </div>
-        <div class="view-switch" role="group" aria-label="Catalog view">
-          <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true">Cards</button>
-          <button type="button" class="view-btn" data-view="table" aria-pressed="false">Table</button>
-        </div>
-      </div>
-
-      <div class="catalog-controls">
-        <div class="search-wrap">
-          <label for="repo-search" class="visually-hidden">Search repositories</label>
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input type="search" id="repo-search" placeholder="Search by name, Spring Boot, MySQL, Solidity, Streamlit..." autocomplete="off">
-          <kbd aria-hidden="true">/</kbd>
-        </div>
-
-        <label for="repo-sort" class="visually-hidden">Sort repositories</label>
-        <select id="repo-sort" class="sort-select">
-          <option value="recent">Sort: Recently Updated</option>
-          <option value="size">Sort: Largest Codebase</option>
-          <option value="name">Sort: Name (A–Z)</option>
-        </select>
-      </div>
-
-      <div class="filter-rows">
-        <div class="pill-row" id="domain-filters" role="group" aria-label="Filter by domain">
-          <button type="button" class="pill is-active" data-domain="All" aria-pressed="true">All (9)</button>
-          <button type="button" class="pill" data-domain="Full-Stack & Java" aria-pressed="false">Java &amp; Spring</button>
-          <button type="button" class="pill" data-domain="Data & Analytics" aria-pressed="false">Data &amp; SQL</button>
-          <button type="button" class="pill" data-domain="Web3 & AI" aria-pressed="false">Web3 &amp; AI</button>
-          <button type="button" class="pill" data-domain="Web Apps" aria-pressed="false">Web Apps</button>
-          <button type="button" class="pill" data-domain="Mobile" aria-pressed="false">Android</button>
-        </div>
-        <div class="pill-row" id="language-filters" role="group" aria-label="Filter by language"></div>
-      </div>
-
-      <p id="results-live" class="results-line" aria-live="polite">Showing 9 of 9 starred repositories</p>
-
-      <div id="repo-grid" class="repo-grid"></div>
-
-      <div id="repo-table-wrap" class="repo-table-wrap" hidden>
-        <table class="repo-table">
-          <caption class="visually-hidden">Starred repositories comparison table</caption>
-          <thead>
-            <tr>
-              <th scope="col">Repository</th>
-              <th scope="col">Domain</th>
-              <th scope="col">Language</th>
-              <th scope="col">Stack</th>
-              <th scope="col">Size</th>
-              <th scope="col">Updated</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="repo-table-body"></tbody>
-        </table>
-      </div>
-
-      <div id="empty-state" class="empty-state" hidden>
-        <p>No starred repositories match your active filters.</p>
-        <button type="button" id="reset-filters-btn" class="btn-secondary btn-sm">Reset Filters</button>
-      </div>
-    </section>
-
-    <!-- Engineering Capabilities -->
-    <section id="stack" class="stack-section" aria-labelledby="stack-heading">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker">Verified Capabilities</p>
-          <h2 id="stack-heading">Production Stack Across Repositories</h2>
-        </div>
-      </div>
-
-      <div class="stack-cards">
-        <article class="stack-card">
-          <h3>Enterprise Java &amp; Mobile</h3>
-          <ul>
-            <li><strong>Spring Boot 3 &amp; Java 17</strong><span>leaveFlow, studentX, Notes Manager</span></li>
-            <li><strong>Spring Security &amp; JPA</strong><span>RBAC, pessimistic locks, user isolation</span></li>
-            <li><strong>WebSocket / STOMP</strong><span>Real-time chat &amp; live notifications</span></li>
-            <li><strong>Android SDK &amp; SQLite</strong><span>Expense-tracker native app</span></li>
-          </ul>
-        </article>
-
-        <article class="stack-card">
-          <h3>Data Warehousing &amp; Analytics</h3>
-          <ul>
-            <li><strong>MySQL 8.0 Star Schemas</strong><span>Window functions, CTEs, B-tree indexes</span></li>
-            <li><strong>Python ETL &amp; SciPy</strong><span>Quarantine logs &amp; safety stock modeling</span></li>
-            <li><strong>Streamlit &amp; Plotly</strong><span>OTIF &amp; fraud scoring dashboards</span></li>
-            <li><strong>PostgreSQL &amp; SQLAlchemy</strong><span>Relational schema design</span></li>
-          </ul>
-        </article>
-
-        <article class="stack-card">
-          <h3>Web3, AI &amp; Frontend</h3>
-          <ul>
-            <li><strong>Solidity &amp; Hardhat</strong><span>ERC-721 AgentIdentity, EIP-712 verification</span></li>
-            <li><strong>TypeScript &amp; Vanilla JS</strong><span>Multi-view interactive SPAs</span></li>
-            <li><strong>Docker &amp; Compose</strong><span>Containerized multi-service builds</span></li>
-            <li><strong>Automated Testing</strong><span>82/82 JUnit/Spring &amp; Pytest coverage</span></li>
-          </ul>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <strong>Badal Kumar B</strong>
-        <span> · Bengaluru, India · <a href="mailto:badalkumar6362@gmail.com">badalkumar6362@gmail.com</a></span>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer">GitHub Stars</a>
-        <a href="https://github.com/badal6362?tab=repositories" target="_blank" rel="noopener noreferrer">All Repos (15)</a>
-        <a href="#top">Back to Top</a>
-      </div>
+      <footer class="site-footer">
+        <p>Badal Kumar B · @badal6362 · Bengaluru, India</p>
+        <a class="back-to-top" href="#home">Back to top ↑</a>
+      </footer>
     </div>
-  </footer>
 
-  <!-- Quick Jump Command Palette (Ctrl+K) -->
-  <dialog id="cmd-dialog" class="cmd-dialog" closedby="any" aria-labelledby="cmd-title">
-    <div class="cmd-head">
-      <h1 id="cmd-title" class="visually-hidden">Command Palette</h1>
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-      </svg>
-      <input type="search" id="cmd-input" placeholder="Jump to project, filter language, copy email, or toggle theme..." autocomplete="off" autofocus>
-      <button type="button" id="cmd-close-btn" class="btn-ghost btn-xs">Esc</button>
-    </div>
-    <ul id="cmd-results" class="cmd-list" role="listbox" aria-label="Commands"></ul>
-  </dialog>
+    <dialog class="project-dialog" id="project-dialog" closedby="any" aria-labelledby="dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-topline">
+          <span id="dialog-category">CATEGORY</span>
+          <button class="dialog-close" id="dialog-close-btn" type="button" aria-label="Close project details" autofocus>×</button>
+        </div>
+        <p class="dialog-status" id="dialog-status">STARRED · VERIFIED</p>
+        <h2 id="dialog-title">Project Title</h2>
+        <p class="dialog-overview" id="dialog-overview"></p>
 
-  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+        <div class="dialog-details">
+          <section>
+            <h3>EXECUTION PIPELINE</h3>
+            <p id="dialog-pipeline"></p>
+            <h3 class="features-heading">KEY ENGINEERING HIGHLIGHTS</h3>
+            <ul class="dialog-features" id="dialog-features"></ul>
+          </section>
+          <section>
+            <h3>TECH STACK</h3>
+            <div class="dialog-tech" id="dialog-tech"></div>
+            <h3 class="features-heading">CLONE REPOSITORY</h3>
+            <div class="dialog-clone">
+              <code id="dialog-clone-cmd">git clone ...</code>
+              <button class="copy-clone-btn" id="copy-clone-btn" type="button">COPY</button>
+            </div>
+            <h3 class="features-heading">ROOT FILES (GITHUB API)</h3>
+            <div class="dialog-files-wrap">
+              <button class="details-button" id="load-files-btn" type="button">Load live repo files <span>↓</span></button>
+              <ul class="dialog-files" id="dialog-files"></ul>
+            </div>
+          </section>
+        </div>
 
-  <script type="module" src="app.js"></script>
-</body>
+        <div class="dialog-actions">
+          <a id="dialog-github-link" href="#" target="_blank" rel="noopener noreferrer">GITHUB REPOSITORY ↗</a>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
 </html>
