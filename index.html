@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Badal Kumar B (@badal6362) — Starred Engineering Portfolio</title>
+  <meta name="description" content="Curated portfolio of Badal Kumar B's starred GitHub repositories spanning AI & Web3 agents, MySQL analytics warehouses, Spring Boot enterprise systems, and modern web apps.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("color-scheme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+      }
+    } catch (_) {
+      // Storage may be blocked in strict privacy modes; keep system default.
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M16 5l3.2 6.8 7.5 1.1-5.4 5.3 1.3 7.4L16 22l-6.6 3.6 1.3-7.4-5.4-5.3 7.5-1.1z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#hero-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-primary"></div>
+    <div class="ambient-orb orb-amber"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Badal Kumar B Starred Portfolio Home">
+        <img
+          src="https://avatars.githubusercontent.com/u/136238858?v=4"
+          alt="Badal Kumar B GitHub avatar"
+          width="36"
+          height="36"
+          class="brand-avatar"
+        >
+        <span class="brand-text">
+          <strong>Badal Kumar B</strong>
+          <span class="brand-handle">@badal6362</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#showcase">Starred Repos</a></li>
+          <li><a href="#domains">Domains</a></li>
+          <li><a href="#tech-stack">Stack Matrix</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="sync-github-btn"
+          class="btn btn-ghost btn-sm"
+          aria-describedby="sync-status"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span>Sync GitHub</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn btn-icon"
+          aria-label="Switch color theme"
+        >
+          <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span class="theme-label visually-hidden">Toggle light or dark theme</span>
+        </button>
+
+        <a
+          href="https://github.com/badal6362?tab=stars"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+        >
+          <span>GitHub Stars</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="star-pill">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+              </svg>
+              <span>Curated Starred Showcase</span>
+            </span>
+            <span class="location-pill">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span id="profile-location">Bengaluru, India</span>
+            </span>
+          </div>
+
+          <h1 id="hero-heading" tabindex="-1">
+            Engineering flagship systems, <span class="gradient-text">starred &amp; curated.</span>
+          </h1>
+
+          <p class="hero-bio" id="profile-bio">
+            Passionate about learning software development and building better solutions every day. Explore 9 starred repositories across AI &amp; Web3 smart contracts, MySQL star-schema analytics, Spring Boot enterprise apps, and modern web interfaces.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#showcase" class="btn btn-primary">
+              <span>Explore Starred Projects</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+              </svg>
+            </a>
+            <a href="https://github.com/badal6362?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              <span>All Repositories (15)</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+              </svg>
+            </a>
+          </div>
+
+          <p id="sync-status" class="sync-status" aria-live="polite">
+            Synced with @badal6362 starred catalog (9 flagship builds).
+          </p>
+        </div>
+
+        <aside class="hero-telemetry" aria-label="GitHub Repository Telemetry">
+          <div class="telemetry-card">
+            <div class="telemetry-header">
+              <div class="telemetry-user">
+                <img
+                  id="profile-avatar"
+                  src="https://avatars.githubusercontent.com/u/136238858?v=4"
+                  alt="Badal Kumar B"
+                  width="56"
+                  height="56"
+                >
+                <div>
+                  <p class="telemetry-name" id="profile-name">Badal Kumar B</p>
+                  <p class="telemetry-login">@badal6362 · GitHub Portfolio</p>
+                </div>
+              </div>
+              <span class="status-badge">
+                <span class="status-dot" aria-hidden="true"></span>
+                Active Builder
+              </span>
+            </div>
+
+            <dl class="telemetry-stats">
+              <div class="stat-item">
+                <dt>Starred Flagships</dt>
+                <dd id="stat-starred">9</dd>
+              </div>
+              <div class="stat-item">
+                <dt>Public Repos</dt>
+                <dd id="stat-public">15</dd>
+              </div>
+              <div class="stat-item">
+                <dt>Core Languages</dt>
+                <dd id="stat-languages">6</dd>
+              </div>
+              <div class="stat-item">
+                <dt>Domains</dt>
+                <dd>5</dd>
+              </div>
+            </dl>
+
+            <div class="telemetry-breakdown">
+              <div class="breakdown-head">
+                <span>Codebase Distribution</span>
+                <span class="mono-muted">Starred 9</span>
+              </div>
+              <div id="hero-lang-bar" class="lang-bar" role="img" aria-label="Language distribution across starred repositories"></div>
+              <ul id="hero-lang-legend" class="lang-legend"></ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="domains" class="domains-section" aria-labelledby="domains-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Architecture Spectrum</p>
+          <h2 id="domains-heading">Five Engineering Pillars</h2>
+        </div>
+        <p class="section-lead">Click any pillar to filter the starred repository showcase below.</p>
+      </div>
+
+      <div class="pillars-grid" id="pillars-grid">
+        <button type="button" class="pillar-card" data-domain-filter="Web3 & AI">
+          <span class="pillar-icon" aria-hidden="true">⚡</span>
+          <span class="pillar-title">Web3 &amp; AI Agents</span>
+          <span class="pillar-desc">EIP-712 signed trade intents, Solidity registries, and Python signal pipelines.</span>
+          <span class="pillar-count" data-count-for="Web3 & AI">1 repo</span>
+        </button>
+
+        <button type="button" class="pillar-card" data-domain-filter="Data & Analytics">
+          <span class="pillar-icon" aria-hidden="true">📊</span>
+          <span class="pillar-title">Data &amp; Analytics</span>
+          <span class="pillar-desc">MySQL 8.0 star schemas, window-function risk scoring, and Streamlit control towers.</span>
+          <span class="pillar-count" data-count-for="Data & Analytics">2 repos</span>
+        </button>
+
+        <button type="button" class="pillar-card" data-domain-filter="Full-Stack & Java">
+          <span class="pillar-icon" aria-hidden="true">☕</span>
+          <span class="pillar-title">Enterprise Java &amp; Spring</span>
+          <span class="pillar-desc">Spring Boot 3, Spring Security, WebSocket messaging, JPA, PostgreSQL &amp; MySQL.</span>
+          <span class="pillar-count" data-count-for="Full-Stack & Java">3 repos</span>
+        </button>
+
+        <button type="button" class="pillar-card" data-domain-filter="Web Apps">
+          <span class="pillar-icon" aria-hidden="true">🧭</span>
+          <span class="pillar-title">Interactive Web Apps</span>
+          <span class="pillar-desc">Local-first productivity systems, habit analytics, and civic community portals.</span>
+          <span class="pillar-count" data-count-for="Web Apps">2 repos</span>
+        </button>
+
+        <button type="button" class="pillar-card" data-domain-filter="Mobile">
+          <span class="pillar-icon" aria-hidden="true">📱</span>
+          <span class="pillar-title">Native Android</span>
+          <span class="pillar-desc">Java Android applications backed by SQLite persistence and material layouts.</span>
+          <span class="pillar-count" data-count-for="Mobile">1 repo</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="showcase" class="showcase-section" aria-labelledby="showcase-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Starred Collection</p>
+          <h2 id="showcase-heading">Featured Starred Repositories</h2>
+        </div>
+        <p id="results-live" class="results-counter" aria-live="polite">
+          Showing 9 of 9 starred repositories
+        </p>
+      </div>
+
+      <div class="toolbar" role="region" aria-label="Filter and search starred repositories">
+        <div class="search-field">
+          <label for="repo-search" class="visually-hidden">Search starred repositories by name, tech stack, or feature</label>
+          <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            type="search"
+            id="repo-search"
+            placeholder="Search repos, Spring Boot, MySQL, Solidity, Streamlit..."
+            autocomplete="off"
+          >
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+
+        <div class="sort-field">
+          <label for="repo-sort" class="visually-hidden">Sort repositories</label>
+          <select id="repo-sort">
+            <option value="recent">Sort: Recently Updated</option>
+            <option value="size">Sort: Largest Codebase</option>
+            <option value="name">Sort: Name (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group" id="domain-filters" role="group" aria-label="Filter by engineering domain">
+          <button type="button" class="filter-chip is-active" data-domain="All" aria-pressed="true">All (9)</button>
+          <button type="button" class="filter-chip" data-domain="Web3 & AI" aria-pressed="false">Web3 &amp; AI</button>
+          <button type="button" class="filter-chip" data-domain="Data & Analytics" aria-pressed="false">Data &amp; Analytics</button>
+          <button type="button" class="filter-chip" data-domain="Full-Stack & Java" aria-pressed="false">Full-Stack &amp; Java</button>
+          <button type="button" class="filter-chip" data-domain="Web Apps" aria-pressed="false">Web Apps</button>
+          <button type="button" class="filter-chip" data-domain="Mobile" aria-pressed="false">Mobile</button>
+        </div>
+
+        <div class="filter-group" id="language-filters" role="group" aria-label="Filter by primary language"></div>
+      </div>
+
+      <div id="repo-grid" class="repo-grid"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h3>No matching starred repositories</h3>
+        <p>Try clearing your search query or resetting the active domain and language filters.</p>
+        <button type="button" id="reset-filters-btn" class="btn btn-primary btn-sm">Reset All Filters</button>
+      </div>
+    </section>
+
+    <section id="tech-stack" class="stack-section" aria-labelledby="stack-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Verified Capabilities</p>
+          <h2 id="stack-heading">Technology &amp; Architecture Matrix</h2>
+        </div>
+        <p class="section-lead">Every technology listed below is directly backed by code in the starred repositories.</p>
+      </div>
+
+      <div class="matrix-grid">
+        <article class="matrix-card">
+          <h3>Backend &amp; Enterprise</h3>
+          <ul class="matrix-list">
+            <li><span>Java 17 &amp; Spring Boot 3</span><span class="mono-muted">leaveFlow, studentX, Notes</span></li>
+            <li><span>Spring Security &amp; JPA</span><span class="mono-muted">Auth, RBAC, Pessimistic Locks</span></li>
+            <li><span>WebSocket / STOMP</span><span class="mono-muted">Real-time chat &amp; feeds</span></li>
+            <li><span>Android SDK &amp; SQLite</span><span class="mono-muted">Expense-tracker</span></li>
+          </ul>
+        </article>
+
+        <article class="matrix-card">
+          <h3>Data Engineering &amp; SQL</h3>
+          <ul class="matrix-list">
+            <li><span>MySQL 8.0 Star Schemas</span><span class="mono-muted">Window functions &amp; CTEs</span></li>
+            <li><span>PostgreSQL &amp; SQLAlchemy</span><span class="mono-muted">Relational modeling</span></li>
+            <li><span>Python ETL &amp; Quarantine</span><span class="mono-muted">Data quality validation</span></li>
+            <li><span>Streamlit &amp; Plotly</span><span class="mono-muted">Executive KPI dashboards</span></li>
+          </ul>
+        </article>
+
+        <article class="matrix-card">
+          <h3>Web3, AI &amp; Frontend</h3>
+          <ul class="matrix-list">
+            <li><span>Solidity &amp; Hardhat</span><span class="mono-muted">ERC-721 AgentIdentity, EIP-712</span></li>
+            <li><span>TypeScript &amp; Vanilla JS</span><span class="mono-muted">Multi-view interactive UIs</span></li>
+            <li><span>HTML5 &amp; Modern CSS3</span><span class="mono-muted">Responsive dashboards</span></li>
+            <li><span>Docker &amp; Compose</span><span class="mono-muted">Containerized deployments</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">Badal Kumar B <span class="mono-muted">@badal6362</span></p>
+        <p class="footer-note">Built as a live-syncable portfolio of starred GitHub repositories · Bengaluru, India</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer">Starred on GitHub</a>
+        <a href="https://github.com/badal6362?tab=repositories" target="_blank" rel="noopener noreferrer">All Repositories</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Accessible Modal Dialog for Architecture Deep-Dive -->
+  <dialog id="repo-dialog" class="repo-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div class="dialog-title-group">
+          <div class="dialog-badges" id="dialog-badges"></div>
+          <h1 id="dialog-title">Repository Title</h1>
+          <p id="dialog-slug" class="mono-muted"></p>
+        </div>
+        <button
+          type="button"
+          id="dialog-close-btn"
+          class="btn btn-icon"
+          aria-label="Close repository details"
+          autofocus
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <p id="dialog-summary" class="dialog-summary"></p>
+
+        <section class="dialog-section" aria-labelledby="arch-flow-label">
+          <h2 id="arch-flow-label">System Architecture Pipeline</h2>
+          <ol id="dialog-pipeline" class="pipeline-steps"></ol>
+        </section>
+
+        <section class="dialog-section" aria-labelledby="highlights-label">
+          <h2 id="highlights-label">Key Engineering Highlights</h2>
+          <ul id="dialog-highlights" class="highlights-list"></ul>
+        </section>
+
+        <section class="dialog-section" aria-labelledby="lang-breakdown-label">
+          <h2 id="lang-breakdown-label">Language Footprint</h2>
+          <div id="dialog-lang-bar" class="lang-bar"></div>
+          <ul id="dialog-lang-list" class="lang-legend"></ul>
+        </section>
+
+        <section class="dialog-section" aria-labelledby="clone-label">
+          <h2 id="clone-label">Quick Clone</h2>
+          <div class="clone-box">
+            <code id="dialog-clone-cmd">git clone https://github.com/badal6362/repo.git</code>
+            <button type="button" id="copy-clone-btn" class="btn btn-secondary btn-sm">Copy</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" id="dialog-dismiss-btn" class="btn btn-ghost">Close</button>
+        <a id="dialog-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          <span>Open on GitHub</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
