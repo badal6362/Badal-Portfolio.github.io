@@ -80,9 +80,11 @@ a { text-decoration: none; }
   gap: 8%;
 }
 .hero-copy { max-width: 730px; }
-.eyebrow, .section-side-label, .profile-id, .branch-marker, .skill-branch h3,
-.project-kind, .status-tag, .record-label, .contact-overline,
-.contact-links > a > span, .dialog-topline, .dialog-status, .dialog-details h3 {
+.eyebrow, .section-side-label, .profile-id, .experience-period, .experience-type,
+.branch-marker, .skill-branch h3, .project-kind, .status-tag, .achievement-kicker,
+.achievement-issuer, .education-period, .education-state, .record-label,
+.contact-overline, .contact-links > a > span, .dialog-topline, .dialog-status,
+.dialog-details h3 {
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 400;
@@ -153,7 +155,7 @@ a { text-decoration: none; }
 .aside-location { letter-spacing: .025em; }
 
 /* Sections */
-.profile-section, .projects-section, .contact-section {
+.profile-section, .experience-section, .projects-section, .education-section, .contact-section {
   padding-top: 86px;
   padding-bottom: 92px;
   border-top: 1px solid #ffffff0d;
@@ -398,6 +400,68 @@ a { text-decoration: none; }
 .project-disclaimer { margin: 19px 0 0; color: var(--faint); font-size: 10px; line-height: 1.7; }
 .project-disclaimer a { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
 
+/* 04 Experience */
+.experience-heading { margin: 35px 0 23px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+.experience-period, .experience-type { margin: 0; color: var(--muted); font-size: 9px; }
+.experience-heading h2 { margin: 10px 0 5px; font-size: 25px; font-weight: 500; letter-spacing: -.04em; }
+.experience-company { margin: 0; color: var(--muted); font-size: 12px; }
+.experience-company span { color: var(--faint); }
+.experience-type { padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; }
+.experience-results { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+.experience-results article { min-height: 125px; padding: 18px; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--line); }
+.experience-results article:last-child { border-right: 0; }
+.experience-results strong { color: var(--accent-strong); font-size: 22px; font-weight: 500; letter-spacing: -.04em; }
+.experience-results span { color: var(--muted); font-size: 10px; line-height: 1.7; }
+
+/* 05 Education */
+.education-entry { position: relative; margin: 34px 0 0; padding: 0 90px 0 22px; border-left: 1px solid #465461; }
+.education-entry + .education-entry { margin-top: 25px; }
+.education-marker { position: absolute; top: 4px; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.education-period { margin: 0 0 9px; color: var(--faint); font-size: 9px; }
+.education-main h2 { margin: 0; font-size: 19px; font-weight: 500; letter-spacing: -.025em; }
+.education-main > p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.education-main > p span { color: var(--faint); }
+.education-main .education-result { margin-top: 8px; color: var(--faint); font: 9px var(--mono); }
+.education-result strong { color: var(--muted); font: 500 10px var(--mono); }
+.education-state { position: absolute; top: 3px; right: 0; color: var(--faint); font-size: 8px; }
+.education-state-gold { color: var(--accent); }
+
+/* 06 Achievements */
+.achievement-section { padding: 82px 0 88px; border-top: 1px solid #ffffff0d; background: #0e1116; }
+.achievement-card {
+  position: relative;
+  margin-top: 27px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: center;
+  gap: 23px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.achievement-card + .achievement-card { margin-top: 12px; }
+.achievement-mark {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #465565;
+  border-radius: 50%;
+  color: var(--accent-strong);
+  font-size: 14px;
+  font-weight: 500;
+}
+.achievement-mark span { line-height: 1; }
+.achievement-kicker { margin: 0 0 8px; color: var(--faint); font-size: 8px; }
+.achievement-copy h2 { margin: 0; font-size: 19px; font-weight: 500; letter-spacing: -.03em; }
+.achievement-copy h2 span { color: var(--accent-strong); }
+.achievement-copy > p:not(.achievement-kicker) { max-width: 660px; margin: 8px 0 10px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.achievement-issuer { color: var(--faint); font-size: 8px; }
+.achievement-issuer i { margin: 0 4px; color: #566271; font-style: normal; }
+.achievement-rank { color: var(--faint); font: 8px var(--mono); text-align: center; }
+.achievement-rank strong { display: inline-block; padding: 3px 0; color: var(--accent-strong); font: 500 23px var(--sans); }
+
 /* 04 Contact */
 .contact-section { padding-top: 85px; padding-bottom: 72px; }
 .contact-main { margin: 38px 0 40px; display: flex; align-items: end; justify-content: space-between; gap: 25px; flex-wrap: wrap; }
@@ -508,15 +572,26 @@ a { text-decoration: none; }
   .hero h1 { margin-top: 20px; font-size: clamp(46px, 13vw, 68px); }
   .hero-intro { font-size: 14px; }
   .hero-aside { max-width: 380px; padding: 20px 0 20px 20px; }
-  .profile-section, .projects-section, .contact-section { padding-top: 66px; padding-bottom: 70px; }
+  .profile-section, .experience-section, .projects-section, .education-section, .contact-section { padding-top: 66px; padding-bottom: 70px; }
   .profile-layout { padding-top: 38px; grid-template-columns: 1fr; gap: 25px; }
   .profile-title h2, .skills-intro h2, .projects-title-row h2 { font-size: 44px; }
   .profile-facts > div { grid-template-columns: minmax(105px, .75fr) 1.3fr; gap: 10px; }
   .record-grid { grid-template-columns: 1fr; }
-  .skills-section { padding-top: 66px; padding-bottom: 70px; }
+  .skills-section, .achievement-section { padding-top: 66px; padding-bottom: 70px; }
   .skills-intro { margin: 33px 0 24px; align-items: flex-start; flex-direction: column; gap: 11px; }
   .skill-tree { grid-template-columns: 1fr; gap: 9px; }
   .project-grid { grid-template-columns: 1fr; }
+  .experience-heading { margin-top: 28px; align-items: flex-start; flex-direction: column; }
+  .experience-results { grid-template-columns: 1fr 1fr; }
+  .experience-results article { min-height: 125px; padding: 14px; border-bottom: 1px solid var(--line); }
+  .experience-results article:nth-child(2) { border-right: 0; }
+  .experience-results article:nth-child(n + 3) { border-bottom: 0; }
+  .education-entry { padding-right: 0; }
+  .education-state { position: static; margin-top: 8px; }
+  .achievement-card { padding: 18px; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .achievement-mark { width: 40px; height: 40px; font-size: 12px; }
+  .achievement-rank { position: absolute; top: 18px; right: 16px; font-size: 7px; }
+  .achievement-rank strong { font-size: 18px; }
   .dialog-details { grid-template-columns: 1fr; }
   .contact-links > a { grid-template-columns: 92px 1fr auto; gap: 8px; }
   .contact-links > a > strong { font-size: 10px; overflow-wrap: anywhere; }

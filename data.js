@@ -2,7 +2,8 @@ export const GITHUB_USER = {
   login: "badal6362",
   name: "Badal Kumar B",
   email: "badalkumar6362@gmail.com",
-  bio: "Passionate about learning software development and building better solutions every day.",
+  phone: "+91 6362182210",
+  bio: "Computer Science undergraduate with Java and Spring Boot project experience in backend design, database modelling, authentication and automated testing.",
   avatar_url: "assets/badal-portrait.jpg",
   html_url: "https://github.com/badal6362",
   location: "Bengaluru",
@@ -138,7 +139,7 @@ export const STARRED_REPOS = [
     tagline: "Enterprise workforce leave lifecycle platform with pessimistic locking & audit trails.",
     summary:
       "A production-grade employee leave management and workforce planning platform built with Java 17 LTS, Spring Boot 3.3.4, Spring Security 6.3, and MySQL 8.0—featuring deterministic holiday-aware leave calculations, team conflict alerts, and 82/82 passing tests.",
-    stack: ["Java 17", "Spring Boot 3", "Spring Security", "MySQL 8.0", "Docker"],
+    stack: ["Java 17", "Spring Boot 3", "Spring Security", "Spring Data JPA", "MySQL 8.0", "JUnit 5", "Mockito", "REST APIs", "Docker"],
     pipeline: [
       "Spring Security RBAC",
       "Working-Day Engine",
@@ -150,7 +151,7 @@ export const STARRED_REPOS = [
       "Deterministic working-day engine excluding weekends and public holidays during leave requests.",
       "Pessimistic database concurrency locking prevents double-deduction race conditions on leave balances.",
       "Managerial team conflict warnings surface overlapping absences before approval.",
-      "Backed by immutable cryptographic audit logging, Docker Compose, and 82 automated tests.",
+      "Backed by JUnit 5 & Mockito test suites (82/82 passing), immutable audit logging, and Docker Compose.",
     ],
     accent: "violet",
   },
@@ -169,10 +170,10 @@ export const STARRED_REPOS = [
     stars: 1,
     forks: 0,
     updated_at: "2026-11-28T09:11:06Z",
-    tagline: "Full-stack student social network with Spring Boot, PostgreSQL & WebSocket chat.",
+    tagline: "Full-stack student networking & academic collaboration platform on Spring Boot & PostgreSQL.",
     summary:
-      "A full-stack student social networking platform built with Spring Boot, Spring Security, Hibernate/JPA, Thymeleaf, PostgreSQL, and WebSocket/STOMP—delivering personalized feeds, posts, interactions, notifications, and live messaging.",
-    stack: ["Java", "Spring Boot", "PostgreSQL", "WebSocket", "STOMP", "Thymeleaf"],
+      "A full-stack student social networking and academic collaboration platform built with Spring Boot, Spring Security, Hibernate/JPA, Thymeleaf, PostgreSQL, and WebSocket/STOMP—supporting profiles, social feeds, study groups, assignment tracking, timetables, and real-time messaging.",
+    stack: ["Java", "Spring Boot", "PostgreSQL", "WebSocket", "STOMP", "Thymeleaf", "Maven"],
     pipeline: [
       "Spring MVC & Security",
       "Service & DTO Layer",
