@@ -1,6 +1,7 @@
 export const GITHUB_USER = {
   login: "badal6362",
   name: "Badal Kumar B",
+  email: "badalkumar6362@gmail.com",
   bio: "Passionate about learning software development and building better solutions every day.",
   avatar_url: "https://avatars.githubusercontent.com/u/136238858?v=4",
   html_url: "https://github.com/badal6362",
