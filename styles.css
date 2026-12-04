@@ -135,8 +135,8 @@
       --shadow: light-dark(var(--shadow-light), var(--shadow-dark));
     }
 
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --max-width: 1120px;
     --gutter: clamp(1rem, 3vw, 2rem);
@@ -151,16 +151,26 @@
     font-family: var(--font-sans);
     background-color: var(--bg);
     color: var(--ink);
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: 15.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     min-block-size: 100dvb;
     overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     line-height: 1.25;
+  }
+
+  h1 {
+    letter-spacing: -0.025em;
+  }
+
+  h3, h4 {
+    letter-spacing: -0.005em;
   }
 
   a {
@@ -235,8 +245,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-size: 0.94rem;
     font-weight: 600;
   }
 
@@ -419,8 +428,8 @@
   }
 
   .intro-meta {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
 
@@ -494,8 +503,8 @@
   }
 
   .btn-link {
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
+    font-size: 0.86rem;
+    font-weight: 500;
     color: var(--accent);
     padding-inline: 0.35rem;
   }
@@ -573,15 +582,14 @@
   }
 
   .intro-card-meta > div span {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
   }
 
   .sync-pill {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    padding: 0.16rem 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.16rem 0.48rem;
     border-radius: 4px;
     background-color: var(--accent-soft);
     color: var(--accent);
@@ -645,13 +653,14 @@
   .lang-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.22rem 0.55rem;
+    gap: 0.38rem;
+    padding: 0.24rem 0.6rem;
     border-radius: 5px;
     border: 1px solid var(--border);
     background-color: var(--surface);
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.77rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
     cursor: pointer;
     transition: border-color 0.14s ease, color 0.14s ease;
@@ -752,8 +761,7 @@
     align-items: center;
     padding: 0.75rem 1rem;
     border-block-end: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.82rem;
     font-weight: 600;
   }
 
@@ -795,8 +803,8 @@
   .wb-item-meta {
     display: flex;
     justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
 
@@ -864,12 +872,12 @@
   }
 
   .pipe-node {
-    padding: 0.35rem 0.65rem;
+    padding: 0.38rem 0.7rem;
     border-radius: 5px;
     border: 1px solid var(--border);
     background-color: var(--surface);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 500;
     cursor: pointer;
     transition: border-color 0.14s ease, background-color 0.14s ease;
   }
@@ -883,14 +891,14 @@
 
   .pipe-arrow {
     color: var(--muted);
-    font-family: var(--font-mono);
+    font-size: 0.82rem;
   }
 
   .wb-stage-detail {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
     color: var(--muted);
-    padding-block-start: 0.35rem;
+    padding-block-start: 0.45rem;
     border-block-start: 1px dashed var(--border);
   }
 
@@ -978,11 +986,11 @@
   .badge-gold {
     display: inline-flex;
     align-items: center;
-    padding: 0.15rem 0.5rem;
+    padding: 0.16rem 0.55rem;
     border-radius: 5px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .badge-blue {
@@ -1025,8 +1033,8 @@
   }
 
   .tab-pill span {
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .tab-pill:hover {
@@ -1109,8 +1117,8 @@
   }
 
   .active-filter {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+    font-weight: 500;
     color: var(--accent);
   }
 
@@ -1174,8 +1182,8 @@
   }
 
   .repo-badge {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
+    font-weight: 500;
     color: var(--muted);
     white-space: nowrap;
   }
@@ -1199,8 +1207,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
 
@@ -1231,8 +1239,8 @@
   }
 
   .repo-action-link {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
+    font-weight: 500;
     color: var(--muted);
   }
 
@@ -1262,8 +1270,8 @@
   }
 
   .repo-table th {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--muted);
   }
 
@@ -1298,10 +1306,8 @@
   }
 
   .bg-group-title {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.92rem;
+    font-weight: 600;
     color: var(--muted);
   }
 
@@ -1348,9 +1354,9 @@
   }
 
   .tl-metric {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--accent);
   }
 
@@ -1401,9 +1407,9 @@
   }
 
   .skill-cat {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .skill-items {
@@ -1457,8 +1463,8 @@
   }
 
   .contact-label {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    font-weight: 500;
     color: var(--muted);
   }
 
@@ -1535,8 +1541,8 @@
   }
 
   .dialog-meta {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--accent);
   }
 
@@ -1580,11 +1586,9 @@
   }
 
   .dialog-section h2 {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .dialog-flow {
@@ -1598,12 +1602,12 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.3rem 0.6rem;
+    padding: 0.32rem 0.65rem;
     border-radius: 5px;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 500;
   }
 
   .dialog-flow li:not(:last-child)::after {
@@ -1649,12 +1653,12 @@
   }
 
   .dialog-tech span {
-    padding: 0.2rem 0.5rem;
+    padding: 0.22rem 0.55rem;
     border-radius: 5px;
     background: var(--surface);
     border: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    font-weight: 500;
   }
 
   .dialog-clone {
@@ -1754,8 +1758,7 @@
   }
 
   .cmd-sub {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     color: var(--muted);
   }
 
@@ -1780,8 +1783,14 @@
 
 @layer utilities {
   .mono-muted {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .repo-slug {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     color: var(--muted);
   }
 
