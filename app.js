@@ -14,6 +14,7 @@ const state = {
 const els = {
   menuToggle: document.querySelector(".menu-toggle"),
   siteNav: document.getElementById("site-nav"),
+  themeToggle: document.getElementById("theme-toggle"),
   statStarred: document.getElementById("stat-starred"),
   statPublic: document.getElementById("stat-public"),
   totalKbLabel: document.getElementById("total-kb-label"),
@@ -483,6 +484,34 @@ function bindEvents() {
   });
 
   els.syncBtn.addEventListener("click", syncFromGitHub);
+
+  els.themeToggle?.addEventListener("click", () => {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (!meta) return;
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const current = meta.content === "light" || meta.content === "dark" ? meta.content : systemDark ? "dark" : "light";
+    const target = current === "dark" ? "light" : "dark";
+    const systemScheme = systemDark ? "dark" : "light";
+
+    if (target === systemScheme) {
+      meta.content = "dark light";
+      try { localStorage.removeItem("color-scheme"); } catch (_) {}
+      showToast(`Theme synced to system (${systemScheme})`);
+    } else {
+      meta.content = target;
+      try { localStorage.setItem("color-scheme", target); } catch (_) {}
+      showToast(`Switched to ${target} mode`);
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === "color-scheme") {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) {
+        meta.content = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "dark light";
+      }
+    }
+  });
 }
 
 function hydrateCachedSync() {

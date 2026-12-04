@@ -7,7 +7,16 @@
       name="description"
       content="Badal Kumar B — Computer Science undergraduate and software developer building Java/Spring Boot backends, MySQL analytics warehouses, and AI & Web3 applications."
     />
-    <meta name="theme-color" content="#0b0d11" />
+    <meta name="theme-color" content="#090d16" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("color-scheme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+        }
+      } catch (_) {}
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://badal6362.github.io/Badal-Portfolio.github.io/" />
     <meta property="og:title" content="Badal Kumar B — Developer Portfolio" />
@@ -53,6 +62,10 @@
           <a href="#education">Education</a>
           <a href="#achievements">Achievements</a>
           <a href="#contact" class="nav-contact">Contact</a>
+          <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle light or dark theme">
+            <span class="theme-text-light">Light</span>
+            <span class="theme-text-dark">Dark</span>
+          </button>
         </nav>
       </header>
 
