@@ -5,15 +5,20 @@ const STORAGE_CACHE_KEY = "badal6362_starred_cache_v1";
 const state = {
   user: { ...GITHUB_USER },
   repos: [...STARRED_REPOS],
+  selectedRepoName: STARRED_REPOS[0].name,
+  selectedPipelineIdx: 0,
   filter: "all",
+  selectedLangChip: "",
   selectedSkill: "",
   search: "",
   view: "grid",
+  bgTab: "all",
   activeRepo: null,
   treeCache: new Map(),
 };
 
 const els = {
+  istClock: document.getElementById("ist-clock"),
   menuToggle: document.getElementById("menu-toggle"),
   siteNav: document.getElementById("site-nav"),
   themeToggle: document.getElementById("theme-toggle"),
@@ -27,6 +32,26 @@ const els = {
   syncBtn: document.getElementById("sync-github-btn"),
   heroLangBar: document.getElementById("hero-lang-bar"),
   heroLangLegend: document.getElementById("hero-lang-legend"),
+  domainBars: document.getElementById("domain-bars"),
+  wbPrevBtn: document.getElementById("wb-prev-btn"),
+  wbNextBtn: document.getElementById("wb-next-btn"),
+  wbIndexLabel: document.getElementById("wb-index-label"),
+  wbList: document.getElementById("wb-list"),
+  wbDomain: document.getElementById("wb-domain"),
+  wbStars: document.getElementById("wb-stars"),
+  wbSize: document.getElementById("wb-size"),
+  wbTitle: document.getElementById("wb-title"),
+  wbSlug: document.getElementById("wb-slug"),
+  wbCopyClone: document.getElementById("wb-copy-clone"),
+  wbGhLink: document.getElementById("wb-gh-link"),
+  wbSummary: document.getElementById("wb-summary"),
+  wbStageHint: document.getElementById("wb-stage-hint"),
+  wbPipeline: document.getElementById("wb-pipeline"),
+  wbStageDetail: document.getElementById("wb-stage-detail"),
+  wbHighlights: document.getElementById("wb-highlights"),
+  wbLoadFiles: document.getElementById("wb-load-files"),
+  wbFilesStatus: document.getElementById("wb-files-status"),
+  wbFiles: document.getElementById("wb-files"),
   projectFilters: document.getElementById("project-filters"),
   viewButtons: document.querySelectorAll(".view-btn"),
   searchInput: document.getElementById("repo-search"),
@@ -37,6 +62,8 @@ const els = {
   repoTableBody: document.getElementById("repo-table-body"),
   emptyState: document.getElementById("empty-state"),
   resetFiltersBtn: document.getElementById("reset-filters-btn"),
+  bgTabs: document.getElementById("bg-tabs"),
+  bgGroups: document.querySelectorAll("[data-bg-group]"),
   skillTree: document.getElementById("skill-tree"),
   dialog: document.getElementById("project-dialog"),
   dialogCategory: document.getElementById("dialog-category"),
@@ -96,6 +123,21 @@ function showToast(message) {
   setTimeout(() => toast.remove(), 2200);
 }
 
+function updateClock() {
+  try {
+    const time = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date());
+    els.istClock.textContent = `${time} IST · Bengaluru, Karnataka`;
+  } catch (_) {
+    els.istClock.textContent = "Bengaluru, Karnataka";
+  }
+}
+
+/* ---------- Telemetry & Interactive Bars ---------- */
 function computeLanguageTotals(repos) {
   const totals = {};
   for (const repo of repos) {
@@ -126,14 +168,36 @@ function renderTelemetry() {
 
   els.heroLangLegend.innerHTML = breakdown
     .slice(0, 6)
-    .map(
-      (item) => `
-      <li>
-        <span class="lang-dot" style="background-color: ${item.color};" aria-hidden="true"></span>
-        <span>${escapeHtml(item.name)} ${item.pct}%</span>
-      </li>
-    `
-    )
+    .map((item) => {
+      const active = state.selectedLangChip === item.name;
+      return `
+        <button type="button" class="lang-chip ${active ? "is-active" : ""}" data-lang-chip="${escapeHtml(item.name)}" aria-pressed="${active}">
+          <span class="lang-dot" style="background-color: ${item.color};" aria-hidden="true"></span>
+          <span>${escapeHtml(item.name)} ${item.pct}%</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  const buckets = [
+    { key: "java", label: "Java & Spring", count: state.repos.filter((r) => getCategoryBucket(r) === "java").length },
+    { key: "data-ai", label: "Data & AI", count: state.repos.filter((r) => getCategoryBucket(r) === "data-ai").length },
+    { key: "web-mobile", label: "Web & Mobile", count: state.repos.filter((r) => getCategoryBucket(r) === "web-mobile").length },
+  ];
+  const maxCount = Math.max(...buckets.map((b) => b.count), 1);
+
+  els.domainBars.innerHTML = buckets
+    .map((b) => {
+      const active = state.filter === b.key && !state.selectedSkill && !state.selectedLangChip;
+      const pct = Math.round((b.count / maxCount) * 100);
+      return `
+        <button type="button" class="domain-bar-btn ${active ? "is-active" : ""}" data-domain-bar="${b.key}" aria-pressed="${active}">
+          <span>${escapeHtml(b.label)}</span>
+          <span class="domain-track"><span class="domain-fill" style="width: ${pct}%;"></span></span>
+          <span class="mono-muted">${b.count}</span>
+        </button>
+      `;
+    })
     .join("");
 
   els.statStarred.textContent = String(state.repos.length);
@@ -142,6 +206,140 @@ function renderTelemetry() {
   els.totalKbLabel.textContent = formatCodeSize(totalBytes);
 }
 
+/* ---------- Interactive Architecture Explorer ---------- */
+function renderExplorerList() {
+  const idx = state.repos.findIndex((r) => r.name === state.selectedRepoName);
+  const currentIdx = idx === -1 ? 0 : idx;
+  els.wbIndexLabel.textContent = `${currentIdx + 1} / ${state.repos.length}`;
+
+  els.wbList.innerHTML = state.repos
+    .map((repo) => {
+      const active = repo.name === state.selectedRepoName;
+      const color = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
+      return `
+        <li role="option" aria-selected="${active}">
+          <button type="button" class="wb-item ${active ? "is-active" : ""}" data-wb-repo="${escapeHtml(repo.name)}">
+            <span class="wb-item-name">${escapeHtml(repo.name)}</span>
+            <span class="wb-item-meta">
+              <span class="repo-lang">
+                <span class="lang-dot" style="background-color: ${color};" aria-hidden="true"></span>
+                <span>${escapeHtml(repo.language || "Multi")}</span>
+              </span>
+              <span>${escapeHtml(formatCodeSize(getRepoBytes(repo)))}</span>
+            </span>
+          </button>
+        </li>
+      `;
+    })
+    .join("");
+}
+
+function renderExplorerStage() {
+  const repo = state.repos.find((r) => r.name === state.selectedRepoName) || state.repos[0];
+  if (!repo) return;
+
+  const pipeline = repo.pipeline || ["Client", "Service Layer", "Database"];
+  if (state.selectedPipelineIdx >= pipeline.length) state.selectedPipelineIdx = 0;
+
+  els.wbDomain.textContent = repo.domain;
+  els.wbStars.textContent = `★ ${repo.stars}`;
+  els.wbSize.textContent = `${formatCodeSize(getRepoBytes(repo))} · Updated ${formatDate(repo.updated_at)}`;
+  els.wbTitle.textContent = repo.name;
+  els.wbSlug.textContent = repo.full_name;
+  els.wbGhLink.href = repo.html_url;
+  els.wbSummary.textContent = repo.summary;
+
+  els.wbPipeline.innerHTML = pipeline
+    .map((step, i) => {
+      const active = i === state.selectedPipelineIdx;
+      return `<button type="button" class="pipe-node ${active ? "is-active" : ""}" data-pipe-idx="${i}">${escapeHtml(step)}</button>`;
+    })
+    .join('<span class="pipe-arrow" aria-hidden="true">→</span>');
+
+  const activeStep = pipeline[state.selectedPipelineIdx];
+  const highlightMatch = (repo.highlights || [])[state.selectedPipelineIdx] || (repo.highlights || [])[0] || repo.tagline;
+  els.wbStageHint.textContent = `Stage ${state.selectedPipelineIdx + 1} of ${pipeline.length}`;
+  els.wbStageDetail.textContent = `[${activeStep}] ${highlightMatch}`;
+
+  els.wbHighlights.innerHTML = (repo.highlights || [])
+    .map((h) => `<li>${escapeHtml(h)}</li>`)
+    .join("");
+
+  if (state.treeCache.has(repo.full_name)) {
+    renderWorkbenchFiles(repo, state.treeCache.get(repo.full_name));
+  } else {
+    els.wbFilesStatus.textContent = 'Click "Fetch Root Tree" to inspect live files & sizes.';
+    els.wbFiles.innerHTML = "";
+    els.wbLoadFiles.disabled = false;
+    els.wbLoadFiles.textContent = "Fetch Root Tree";
+  }
+}
+
+function renderWorkbenchFiles(repo, items) {
+  els.wbFilesStatus.textContent = `${items.length} root entries in ${repo.full_name}`;
+  els.wbLoadFiles.textContent = "Loaded";
+  els.wbFiles.innerHTML = items
+    .map((item) => {
+      const isDir = item.type === "dir";
+      const icon = isDir ? "📁" : "📄";
+      return `
+        <li class="wb-file-row">
+          <a href="${escapeHtml(item.html_url)}" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">${icon}</span>
+            <span>${escapeHtml(isDir ? `${item.name}/` : item.name)}</span>
+          </a>
+          <span class="mono-muted">${escapeHtml(isDir ? "dir" : formatCodeSize(item.size))}</span>
+        </li>
+      `;
+    })
+    .join("");
+}
+
+async function fetchRepoTree(repo) {
+  if (state.treeCache.has(repo.full_name)) return state.treeCache.get(repo.full_name);
+  const res = await fetch(`https://api.github.com/repos/${repo.full_name}/contents`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const items = await res.json();
+  const sorted = [...items].sort((a, b) => {
+    if (a.type === b.type) return a.name.localeCompare(b.name);
+    return a.type === "dir" ? -1 : 1;
+  });
+  state.treeCache.set(repo.full_name, sorted);
+  return sorted;
+}
+
+async function loadWorkbenchFiles() {
+  const repo = state.repos.find((r) => r.name === state.selectedRepoName);
+  if (!repo) return;
+  els.wbLoadFiles.disabled = true;
+  els.wbFilesStatus.textContent = `Fetching root tree for ${repo.full_name}...`;
+
+  try {
+    const items = await fetchRepoTree(repo);
+    renderWorkbenchFiles(repo, items);
+  } catch (_) {
+    els.wbFilesStatus.textContent = "GitHub API unavailable or rate-limited right now.";
+    els.wbLoadFiles.disabled = false;
+  }
+}
+
+function selectExplorerRepo(name, scrollToExplorer = false) {
+  state.selectedRepoName = name;
+  state.selectedPipelineIdx = 0;
+  renderExplorerList();
+  renderExplorerStage();
+  if (scrollToExplorer) {
+    document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function stepExplorer(delta) {
+  const idx = state.repos.findIndex((r) => r.name === state.selectedRepoName);
+  const nextIdx = (idx + delta + state.repos.length) % state.repos.length;
+  selectExplorerRepo(state.repos[nextIdx].name, false);
+}
+
+/* ---------- Projects Catalog ---------- */
 function updateFilterBadges() {
   const counts = {
     all: state.repos.length,
@@ -154,13 +352,13 @@ function updateFilterBadges() {
     const key = btn.dataset.filter;
     const span = btn.querySelector("span");
     if (span) span.textContent = String(counts[key] ?? 0);
-    const active = key === state.filter && !state.selectedSkill;
+    const active = key === state.filter && !state.selectedSkill && !state.selectedLangChip;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
 }
 
-function matchesSearchAndSkill(repo) {
+function matchesFilters(repo) {
   const haystack = [
     repo.name,
     repo.language,
@@ -173,23 +371,29 @@ function matchesSearchAndSkill(repo) {
     .join(" ")
     .toLowerCase();
 
+  if (state.selectedLangChip) {
+    const langs = Object.keys(repo.languages || {});
+    if (repo.language !== state.selectedLangChip && !langs.includes(state.selectedLangChip)) return false;
+  }
   if (state.selectedSkill && !haystack.includes(state.selectedSkill.toLowerCase())) return false;
   if (state.search.trim() && !haystack.includes(state.search.trim().toLowerCase())) return false;
-  if (!state.selectedSkill && state.filter !== "all" && getCategoryBucket(repo) !== state.filter) return false;
+  if (!state.selectedSkill && !state.selectedLangChip && state.filter !== "all" && getCategoryBucket(repo) !== state.filter) return false;
   return true;
 }
 
 function renderProjects() {
   updateFilterBadges();
+  renderTelemetry();
 
-  if (state.selectedSkill) {
+  if (state.selectedSkill || state.selectedLangChip) {
+    const label = state.selectedSkill ? `skill "${state.selectedSkill}"` : `language "${state.selectedLangChip}"`;
     els.activeFilterNote.hidden = false;
-    els.activeFilterNote.textContent = `Filtered by skill: ${state.selectedSkill} (click pill again to clear)`;
+    els.activeFilterNote.textContent = `Active filter: ${label} (click again or Reset to clear)`;
   } else {
     els.activeFilterNote.hidden = true;
   }
 
-  const visible = state.repos.filter(matchesSearchAndSkill);
+  const visible = state.repos.filter(matchesFilters);
   els.resultsLive.textContent = `Showing ${visible.length} of ${state.repos.length} repositories`;
 
   if (visible.length === 0) {
@@ -206,6 +410,7 @@ function renderProjects() {
   els.projectGrid.innerHTML = visible
     .map((repo) => {
       const langColor = LANGUAGE_COLORS[repo.language] || LANGUAGE_COLORS.Other;
+      const tags = (repo.stack || []).filter((s) => s !== repo.language).slice(0, 2).join(" · ");
       return `
         <article class="repo-card">
           <div class="repo-head">
@@ -224,11 +429,11 @@ function renderProjects() {
                 <span>${escapeHtml(repo.language || "Multi")}</span>
               </span>
               <span>${escapeHtml(formatCodeSize(getRepoBytes(repo)))}</span>
-              <span>·</span>
-              <span>${escapeHtml((repo.stack || []).filter((s) => s !== repo.language).slice(0, 2).join(" · "))}</span>
+              ${tags ? `<span>·</span><span>${escapeHtml(tags)}</span>` : ""}
             </span>
             <div class="repo-actions">
-              <button type="button" class="repo-action-btn" data-project="${escapeHtml(repo.name)}">Details →</button>
+              <button type="button" class="repo-action-btn" data-explore-repo="${escapeHtml(repo.name)}">Explore</button>
+              <button type="button" class="repo-action-btn" data-project="${escapeHtml(repo.name)}">Modal →</button>
               <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="repo-action-link">Code ↗</a>
             </div>
           </div>
@@ -265,6 +470,7 @@ function renderProjects() {
     .join("");
 }
 
+/* ---------- Modal Inspector ---------- */
 function openProjectDialog(repoName) {
   const repo = state.repos.find((r) => r.name === repoName);
   if (!repo) return;
@@ -316,39 +522,28 @@ function renderDialogFiles(items) {
     .join("");
 }
 
-async function loadLiveFiles() {
+async function loadDialogFiles() {
   const repo = state.activeRepo;
   if (!repo) return;
-  if (state.treeCache.has(repo.full_name)) {
-    renderDialogFiles(state.treeCache.get(repo.full_name));
-    return;
-  }
-
   els.loadFilesBtn.disabled = true;
   els.loadFilesBtn.textContent = "Loading...";
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo.full_name}/contents`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const items = await res.json();
-    const sorted = [...items].sort((a, b) => {
-      if (a.type === b.type) return a.name.localeCompare(b.name);
-      return a.type === "dir" ? -1 : 1;
-    });
-    state.treeCache.set(repo.full_name, sorted);
-    renderDialogFiles(sorted);
+    const items = await fetchRepoTree(repo);
+    renderDialogFiles(items);
   } catch (_) {
     els.loadFilesBtn.textContent = "GitHub API unavailable — retry";
     els.loadFilesBtn.disabled = false;
   }
 }
 
+/* ---------- Command Palette ---------- */
 function renderCmdResults(query) {
   const q = query.trim().toLowerCase();
   const repoActions = state.repos.map((r) => ({
     label: r.name,
     sub: `${r.domain} · ${r.language}`,
-    action: () => openProjectDialog(r.name),
+    action: () => selectExplorerRepo(r.name, true),
   }));
 
   const utilityActions = [
@@ -430,7 +625,7 @@ function toggleTheme() {
 async function copyEmail() {
   try {
     await navigator.clipboard.writeText(GITHUB_USER.email);
-    els.copyEmailText.textContent = "Copied: badalkumar6362@gmail.com";
+    els.copyEmailText.textContent = "Copied! badalkumar6362@gmail.com";
     showToast("Email copied to clipboard");
     setTimeout(() => {
       els.copyEmailText.textContent = GITHUB_USER.email;
@@ -450,6 +645,42 @@ function setView(viewName) {
   renderProjects();
 }
 
+function setBackgroundTab(tabName) {
+  state.bgTab = tabName;
+  els.bgTabs.querySelectorAll("[data-bg-tab]").forEach((btn) => {
+    const active = btn.dataset.bgTab === tabName;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  els.bgGroups.forEach((group) => {
+    group.hidden = tabName !== "all" && group.dataset.bgGroup !== tabName;
+  });
+}
+
+/* ---------- Scroll-Spy Nav ---------- */
+function setupScrollSpy() {
+  const sections = ["explorer", "projects", "background", "skills", "contact"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  if (!("IntersectionObserver" in window) || sections.length === 0) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        els.siteNav.querySelectorAll("a").forEach((link) => {
+          link.classList.toggle("is-active", link.dataset.nav === entry.target.id);
+        });
+      }
+    },
+    { rootMargin: "-35% 0px -55% 0px" }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+}
+
+/* ---------- GitHub Sync ---------- */
 function mergeLiveStarredRepos(liveList) {
   const curatedByFullName = new Map(STARRED_REPOS.map((r) => [r.full_name.toLowerCase(), r]));
   return liveList.map((gh) => {
@@ -484,6 +715,7 @@ function mergeLiveStarredRepos(liveList) {
 }
 
 async function syncFromGitHub() {
+  els.syncBtn.classList.add("is-spinning");
   els.syncBtn.disabled = true;
   els.syncStatus.textContent = "Syncing...";
 
@@ -505,14 +737,16 @@ async function syncFromGitHub() {
       );
     } catch (_) {}
 
-    renderTelemetry();
+    renderExplorerList();
+    renderExplorerStage();
     renderProjects();
-    els.syncStatus.textContent = `Live synced (${state.repos.length})`;
+    els.syncStatus.textContent = `Live (${state.repos.length})`;
     showToast(`Synced ${state.repos.length} starred repositories`);
   } catch (_) {
-    els.syncStatus.textContent = "Verified snapshot";
+    els.syncStatus.textContent = "Verified";
     showToast("GitHub API unavailable — showing verified snapshot");
   } finally {
+    els.syncBtn.classList.remove("is-spinning");
     els.syncBtn.disabled = false;
   }
 }
@@ -531,10 +765,61 @@ function bindEvents() {
     }
   });
 
+  els.heroLangLegend.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-lang-chip]");
+    if (!chip) return;
+    const lang = chip.dataset.langChip;
+    state.selectedSkill = "";
+    els.skillTree.querySelectorAll(".skill-item").forEach((n) => n.classList.remove("is-selected"));
+    state.selectedLangChip = state.selectedLangChip === lang ? "" : lang;
+    renderProjects();
+    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  els.domainBars.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-domain-bar]");
+    if (!btn) return;
+    state.selectedSkill = "";
+    state.selectedLangChip = "";
+    els.skillTree.querySelectorAll(".skill-item").forEach((n) => n.classList.remove("is-selected"));
+    state.filter = state.filter === btn.dataset.domainBar ? "all" : btn.dataset.domainBar;
+    renderProjects();
+    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  els.wbList.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-wb-repo]");
+    if (btn) selectExplorerRepo(btn.dataset.wbRepo, false);
+  });
+
+  els.wbPrevBtn.addEventListener("click", () => stepExplorer(-1));
+  els.wbNextBtn.addEventListener("click", () => stepExplorer(1));
+
+  els.wbPipeline.addEventListener("click", (event) => {
+    const node = event.target.closest("[data-pipe-idx]");
+    if (!node) return;
+    state.selectedPipelineIdx = Number(node.dataset.pipeIdx);
+    renderExplorerStage();
+  });
+
+  els.wbLoadFiles.addEventListener("click", loadWorkbenchFiles);
+
+  els.wbCopyClone.addEventListener("click", async () => {
+    const repo = state.repos.find((r) => r.name === state.selectedRepoName);
+    if (!repo) return;
+    try {
+      await navigator.clipboard.writeText(`git clone ${repo.html_url}.git`);
+      showToast(`Copied clone URL for ${repo.name}`);
+    } catch (_) {
+      showToast("Copy failed");
+    }
+  });
+
   els.projectFilters.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-filter]");
     if (!btn) return;
     state.selectedSkill = "";
+    state.selectedLangChip = "";
     els.skillTree.querySelectorAll(".skill-item").forEach((n) => n.classList.remove("is-selected"));
     state.filter = btn.dataset.filter;
     renderProjects();
@@ -556,10 +841,16 @@ function bindEvents() {
   els.resetFiltersBtn.addEventListener("click", () => {
     state.filter = "all";
     state.selectedSkill = "";
+    state.selectedLangChip = "";
     state.search = "";
     els.searchInput.value = "";
     els.skillTree.querySelectorAll(".skill-item").forEach((n) => n.classList.remove("is-selected"));
     renderProjects();
+  });
+
+  els.bgTabs.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-bg-tab]");
+    if (btn) setBackgroundTab(btn.dataset.bgTab);
   });
 
   els.skillTree.addEventListener("click", (event) => {
@@ -567,6 +858,7 @@ function bindEvents() {
     if (!chip) return;
     const skill = chip.dataset.skill;
     const clearing = state.selectedSkill === skill;
+    state.selectedLangChip = "";
     els.skillTree.querySelectorAll(".skill-item").forEach((n) => n.classList.remove("is-selected"));
     if (clearing) {
       state.selectedSkill = "";
@@ -578,16 +870,21 @@ function bindEvents() {
     renderProjects();
   });
 
-  const handleOpen = (event) => {
-    const btn = event.target.closest("[data-project]");
-    if (btn) openProjectDialog(btn.dataset.project);
+  const handleProjectClick = (event) => {
+    const exploreBtn = event.target.closest("[data-explore-repo]");
+    if (exploreBtn) {
+      selectExplorerRepo(exploreBtn.dataset.exploreRepo, true);
+      return;
+    }
+    const modalBtn = event.target.closest("[data-project]");
+    if (modalBtn) openProjectDialog(modalBtn.dataset.project);
   };
-  els.projectGrid.addEventListener("click", handleOpen);
-  els.repoTableBody.addEventListener("click", handleOpen);
+  els.projectGrid.addEventListener("click", handleProjectClick);
+  els.repoTableBody.addEventListener("click", handleProjectClick);
 
   els.dialogCloseBtn.addEventListener("click", () => els.dialog.close());
   els.dialogDismissBtn.addEventListener("click", () => els.dialog.close());
-  els.loadFilesBtn.addEventListener("click", loadLiveFiles);
+  els.loadFilesBtn.addEventListener("click", loadDialogFiles);
 
   els.copyCloneBtn.addEventListener("click", async () => {
     try {
@@ -660,9 +957,12 @@ function init() {
   hydrateCachedSync();
   setupDialogDismissFallback(els.dialog);
   setupDialogDismissFallback(els.cmdDialog);
-  updateFilterBadges();
-  renderTelemetry();
+  updateClock();
+  setInterval(updateClock, 30000);
+  renderExplorerList();
+  renderExplorerStage();
   renderProjects();
+  setupScrollSpy();
   bindEvents();
 }
 
