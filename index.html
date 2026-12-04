@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Badal Kumar B — Software Engineer building Spring Boot backends, MySQL analytical data warehouses, and AI & Web3 applications."
+      content="Badal Kumar B — Software Engineer building Java/Spring Boot backends, MySQL analytical warehouses, and AI & Web3 applications."
     />
-    <meta name="theme-color" content="#090d14" />
+    <meta name="theme-color" content="#0d1117" />
     <meta name="color-scheme" content="dark light" />
     <script>
       try {
@@ -19,321 +19,211 @@
     </script>
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://badal6362.github.io/Badal-Portfolio.github.io/" />
-    <meta property="og:title" content="Badal Kumar B — Software Engineer Portfolio" />
+    <meta property="og:title" content="Badal Kumar B — Software Engineer" />
     <meta
       property="og:description"
-      content="9 starred repositories across Java & Spring Boot backends, MySQL 8.0 data warehouses, AI/Web3 agents, and Top 50 Project Expo."
+      content="Starred repositories, Spring Boot backends, MySQL 8.0 data warehouses, Knowx Innovation internship, and Top 50 Project Expo."
     />
     <meta property="og:image" content="https://badal6362.github.io/Badal-Portfolio.github.io/assets/og-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="627" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Badal Kumar B — Software Engineer Portfolio" />
+    <meta name="twitter:title" content="Badal Kumar B — Software Engineer" />
     <meta
       name="twitter:description"
       content="Java & Spring Boot backends, MySQL 8.0 analytical warehouses, and AI & Web3 applications."
     />
     <meta name="twitter:image" content="https://badal6362.github.io/Badal-Portfolio.github.io/assets/og-preview.png" />
-    <title>Badal Kumar B — Software Engineer Portfolio</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090d14'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='15' fill='%232dd4bf'%3EB%3C/text%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <title>Badal Kumar B — Software Engineer</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='600' font-size='15' fill='%2358a6ff'%3EB%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <a class="skip-link visually-hidden" href="#hero-title">Skip to content</a>
+    <a class="skip-link visually-hidden" href="#hero-heading">Skip to content</a>
 
-    <header class="floating-nav-wrap">
-      <div class="floating-nav">
-        <a href="#top" class="nav-brand">
-          <img src="assets/badal-portrait.jpg" alt="Badal Kumar B" width="30" height="30" />
-          <span>Badal Kumar B</span>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <img src="assets/badal-portrait.jpg" alt="Badal Kumar B" width="28" height="28" />
+          <span>badal6362</span>
         </a>
 
-        <nav class="nav-links" id="site-nav" aria-label="Primary">
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
           <a href="#projects">Projects</a>
           <a href="#experience">Experience</a>
-          <a href="#skills">Skills</a>
+          <a href="#education">Education</a>
           <a href="#achievements">Achievements</a>
+          <a href="#skills">Skills</a>
           <a href="#contact">Contact</a>
         </nav>
 
-        <div class="nav-controls">
-          <button type="button" id="open-cmd-btn" class="nav-chip" aria-label="Open quick jump command menu">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-            </svg>
+        <div class="header-actions">
+          <button type="button" id="open-cmd-btn" class="header-btn" aria-label="Quick search (Ctrl+K)">
+            <span>Search</span>
             <kbd>Ctrl K</kbd>
           </button>
-
-          <button type="button" id="theme-toggle" class="nav-chip" aria-label="Toggle light or dark theme">
+          <button type="button" id="theme-toggle" class="header-btn" aria-label="Toggle light or dark theme">
             <span class="theme-label-light">Light</span>
             <span class="theme-label-dark">Dark</span>
           </button>
-
-          <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle menu">
-            <span></span><span></span>
+          <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle menu">
+            Menu
           </button>
         </div>
       </div>
     </header>
 
     <main id="top" class="container">
-      <!-- Bento Hero Grid -->
-      <section class="bento-hero" aria-labelledby="hero-title">
-        <!-- Card 1: Intro & Value Prop -->
-        <article class="bento-card bento-intro spotlight-card">
-          <div class="status-row">
-            <span class="live-status">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>Open to SWE Roles · Relocation Ready</span>
-            </span>
-            <span class="live-clock" id="ist-clock" aria-label="Local time in Bengaluru">Bengaluru, IN</span>
-          </div>
-
-          <h1 id="hero-title" tabindex="-1">
-            Building <em>reliable</em> backends, data warehouses &amp; full-stack software.
-          </h1>
-
-          <p class="intro-copy" id="profile-bio">
-            I'm <strong>Badal Kumar B</strong> — a Computer Science undergraduate (Presidency University) and former Intern Developer at <strong>Knowx Innovation Pvt. Ltd.</strong> focused on Java, Spring Boot, MySQL 8.0 analytics, and AI &amp; Web3 systems.
+      <!-- Intro Section -->
+      <section class="intro-section" aria-labelledby="hero-heading">
+        <div class="intro-text">
+          <p class="intro-meta">Bengaluru, Karnataka · Open to Software Engineer Roles</p>
+          <h1 id="hero-heading" tabindex="-1">Badal Kumar B</h1>
+          <p class="intro-role">Computer Science Undergraduate &amp; Backend / Data Developer</p>
+          <p class="intro-summary" id="profile-bio">
+            Computer Science undergraduate at Presidency University with hands-on Java and Spring Boot experience in backend design, database modelling, authentication, and automated testing. Former Intern Developer on the AI &amp; Data Science team at Knowx Innovation Pvt. Ltd.
           </p>
 
-          <div class="hero-cta-row">
-            <a href="#projects" class="btn-accent">
-              <span>Explore 9 Starred Builds</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
-              </svg>
-            </a>
-            <button type="button" id="copy-email-btn" class="btn-surface" aria-label="Copy email badalkumar6362@gmail.com">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-              </svg>
+          <div class="intro-actions">
+            <a href="#projects" class="btn-primary"><span>Starred Repositories (<span id="stat-starred">9</span>)</span></a>
+            <button type="button" id="copy-email-btn" class="btn-secondary">
               <span id="copy-email-text">badalkumar6362@gmail.com</span>
             </button>
-            <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer" class="btn-ghost">
-              <span>GitHub</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17 17 7" /><path d="M7 7h10v10" />
-              </svg>
+            <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer" class="btn-link">
+              github.com/badal6362 ↗
             </a>
           </div>
-        </article>
 
-        <!-- Card 2: Large Framed Portrait -->
-        <article class="bento-card bento-portrait spotlight-card">
-          <figure class="portrait-wrap">
-            <img
-              id="profile-avatar"
-              src="assets/badal-portrait.jpg"
-              alt="Portrait of Badal Kumar B"
-              width="420"
-              height="520"
-            />
-            <figcaption class="portrait-bar">
-              <div>
-                <strong>Badal Kumar B</strong>
-                <span>@badal6362</span>
-              </div>
-              <span class="badge-mint">Bengaluru</span>
-            </figcaption>
-          </figure>
-        </article>
-
-        <!-- Card 3: Top 50 Expo Highlight -->
-        <article class="bento-card bento-stat spotlight-card">
-          <div class="stat-kicker">RECOGNITION</div>
-          <div class="stat-big gold-text">TOP 50</div>
-          <p class="stat-title">The Project Expo</p>
-          <p class="stat-sub">Presidency University, Bengaluru · Selected among top engineering builds</p>
-        </article>
-
-        <!-- Card 4: Experience Snapshot -->
-        <article class="bento-card bento-stat spotlight-card">
-          <div class="stat-kicker">INTERNSHIP · 2023–2024</div>
-          <div class="stat-big">Knowx Innovation</div>
-          <p class="stat-title">Intern Developer</p>
-          <p class="stat-sub">AI &amp; Data Science team · Full cycle from requirements to delivery</p>
-        </article>
-
-        <!-- Card 5: Codebase & Language Mix -->
-        <article class="bento-card bento-codebase spotlight-card">
-          <div class="codebase-head">
-            <div>
-              <div class="stat-kicker">GITHUB TELEMETRY · <span id="sync-status" aria-live="polite">SYNCED</span></div>
-              <p class="codebase-nums"><strong id="stat-starred">9</strong> Starred · <strong id="stat-public">15</strong> Public Repos · <strong id="total-kb-label">1.2 MB</strong></p>
-            </div>
-            <button type="button" id="sync-github-btn" class="mini-action-btn">Sync Live</button>
+          <div class="intro-stats">
+            <span><strong id="stat-public">15</strong> public repos</span>
+            <span>·</span>
+            <span><strong id="total-kb-label">1.51 MB</strong> starred codebase</span>
+            <span>·</span>
+            <span id="sync-status" aria-live="polite">Synced with GitHub</span>
+            <button type="button" id="sync-github-btn" class="inline-sync">Refresh</button>
           </div>
-          <div id="hero-lang-bar" class="lang-bar" role="img" aria-label="Language distribution across starred repositories"></div>
-          <ul id="hero-lang-legend" class="lang-legend"></ul>
-        </article>
+
+          <div class="lang-overview">
+            <div id="hero-lang-bar" class="lang-bar" role="img" aria-label="Language distribution across starred repositories"></div>
+            <ul id="hero-lang-legend" class="lang-legend"></ul>
+          </div>
+        </div>
+
+        <figure class="intro-photo">
+          <img
+            id="profile-avatar"
+            src="assets/badal-portrait.jpg"
+            alt="Portrait of Badal Kumar B"
+            width="360"
+            height="450"
+          />
+        </figure>
       </section>
 
-      <!-- Starred Flagships & Filterable Case Studies -->
+      <!-- Starred Repositories -->
       <section id="projects" class="section" aria-labelledby="projects-heading">
-        <div class="section-head">
+        <div class="section-header">
           <div>
-            <p class="kicker">01 / WORK FIRST</p>
-            <h2 id="projects-heading">Starred Repositories <em>&amp;</em> Case Studies</h2>
-          </div>
-          <p class="section-desc" id="results-live" aria-live="polite">Showing 9 of 9 starred builds</p>
-        </div>
-
-        <div class="controls-bar">
-          <div class="filter-pills" id="project-filters" role="group" aria-label="Filter projects by category">
-            <button type="button" class="pill is-active" data-filter="all" aria-pressed="true">All <span>9</span></button>
-            <button type="button" class="pill" data-filter="java" aria-pressed="false">Java &amp; Spring <span>3</span></button>
-            <button type="button" class="pill" data-filter="data-ai" aria-pressed="false">Data &amp; AI <span>3</span></button>
-            <button type="button" class="pill" data-filter="web-mobile" aria-pressed="false">Web &amp; Mobile <span>3</span></button>
+            <h2 id="projects-heading">Starred Repositories</h2>
+            <p class="section-sub" id="results-live" aria-live="polite">Showing 9 of 9 repositories</p>
           </div>
 
-          <div class="search-field">
-            <label for="repo-search" class="visually-hidden">Search starred projects</label>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-            </svg>
-            <input type="search" id="repo-search" placeholder="Search repos, Java, MySQL, AI..." autocomplete="off" />
-            <kbd aria-hidden="true">/</kbd>
+          <div class="project-toolbar">
+            <div class="filter-tabs" id="project-filters" role="group" aria-label="Filter projects by category">
+              <button type="button" class="tab-pill is-active" data-filter="all" aria-pressed="true">All <span>9</span></button>
+              <button type="button" class="tab-pill" data-filter="java" aria-pressed="false">Java &amp; Spring <span>3</span></button>
+              <button type="button" class="tab-pill" data-filter="data-ai" aria-pressed="false">Data &amp; AI <span>3</span></button>
+              <button type="button" class="tab-pill" data-filter="web-mobile" aria-pressed="false">Web &amp; Mobile <span>3</span></button>
+            </div>
+
+            <div class="view-switch" role="group" aria-label="View layout">
+              <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true">Grid</button>
+              <button type="button" class="view-btn" data-view="list" aria-pressed="false">Table</button>
+            </div>
           </div>
         </div>
 
-        <p class="active-skill-banner" id="active-filter-note" hidden></p>
+        <div class="search-row">
+          <label for="repo-search" class="visually-hidden">Filter repositories</label>
+          <input type="search" id="repo-search" placeholder="Filter by repository name, Spring Boot, MySQL, Solidity, JUnit..." autocomplete="off" />
+          <p class="active-filter" id="active-filter-note" hidden></p>
+        </div>
 
-        <div class="projects-bento" id="project-grid"></div>
+        <div id="project-grid" class="repo-grid"></div>
 
-        <div class="empty-box" id="empty-state" hidden>
-          <p>No starred repositories match your filter.</p>
-          <button type="button" id="reset-filters-btn" class="btn-surface">Reset filters</button>
+        <div id="repo-table-wrap" class="repo-table-wrap" hidden>
+          <table class="repo-table">
+            <caption class="visually-hidden">Starred repositories</caption>
+            <thead>
+              <tr>
+                <th scope="col">Repository</th>
+                <th scope="col">Domain</th>
+                <th scope="col">Language</th>
+                <th scope="col">Size</th>
+                <th scope="col">Updated</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="repo-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p>No matching repositories found.</p>
+          <button type="button" id="reset-filters-btn" class="btn-secondary">Reset filters</button>
         </div>
       </section>
 
-      <!-- Experience & Education -->
+      <!-- Experience -->
       <section id="experience" class="section" aria-labelledby="exp-heading">
-        <div class="section-head">
-          <div>
-            <p class="kicker">02 / BACKGROUND</p>
-            <h2 id="exp-heading">Experience <em>&amp;</em> Education</h2>
-          </div>
-          <p class="section-desc">Industry delivery at Knowx Innovation alongside computer science &amp; diploma foundations.</p>
+        <div class="section-header">
+          <h2 id="exp-heading">Experience</h2>
         </div>
 
-        <div class="timeline-bento">
-          <article class="bento-card timeline-featured spotlight-card">
-            <div class="tl-top">
-              <span class="badge-mint">INTERNSHIP</span>
-              <span class="mono-dim">SEP 2023 – JUN 2024 · VIJAYANAGAR, BENGALURU</span>
+        <div class="entry-list">
+          <article class="entry-row">
+            <div class="entry-date">Sep 2023 – Jun 2024</div>
+            <div class="entry-content">
+              <h3>Intern Developer · Knowx Innovation Pvt. Ltd.</h3>
+              <p class="entry-loc">Vijayanagar, Bengaluru, Karnataka</p>
+              <ul class="entry-bullets">
+                <li>Worked with the AI and Data Science team, writing and testing code against given requirements.</li>
+                <li>Took part in the full cycle from requirements discussion to testing and delivery as part of a production team.</li>
+              </ul>
             </div>
-            <h3>Intern Developer — Knowx Innovation Pvt. Ltd.</h3>
-            <p class="tl-summary">
-              Collaborated with the AI and Data Science engineering team across the complete software development lifecycle—from requirements discussion through implementation, automated testing, and production delivery.
-            </p>
-            <ul class="tl-points">
-              <li>Wrote and tested production code against structured functional requirements with the AI &amp; Data Science team.</li>
-              <li>Participated end-to-end in requirements refinement, code verification, and team delivery milestones.</li>
-              <li>Completed Knowx Innovation's Artificial Intelligence &amp; Data Science certification alongside internship delivery.</li>
-            </ul>
-          </article>
-
-          <article class="bento-card timeline-edu spotlight-card" id="education">
-            <div class="tl-top">
-              <span class="badge-subtle">EDUCATION</span>
-              <span class="mono-dim">ACADEMIC TIMELINE</span>
-            </div>
-            <ol class="edu-list">
-              <li>
-                <div class="edu-head">
-                  <strong>B.Tech, Computer Science Engineering</strong>
-                  <span class="badge-mint">AUG 2024 – PRESENT</span>
-                </div>
-                <p>Presidency University, Bengaluru · <span class="mono-accent">CGPA: 7.20</span></p>
-              </li>
-              <li>
-                <div class="edu-head">
-                  <strong>Diploma, Information Science and Technology</strong>
-                  <span class="mono-dim">2021 – 2024</span>
-                </div>
-                <p>PVP Polytechnic, Bengaluru · <span class="mono-accent">CGPA: 8.15</span></p>
-              </li>
-              <li>
-                <div class="edu-head">
-                  <strong>Theresa Public High School</strong>
-                  <span class="mono-dim">HIGH SCHOOL</span>
-                </div>
-                <p>Secondary Education · <span class="mono-accent">87.04%</span></p>
-              </li>
-            </ol>
           </article>
         </div>
       </section>
 
-      <!-- Interactive Technical Skills -->
-      <section id="skills" class="section" aria-labelledby="skills-heading">
-        <div class="section-head">
-          <div>
-            <p class="kicker">03 / TOOLKIT</p>
-            <h2 id="skills-heading">Interactive <em>Tech</em> Stack</h2>
-          </div>
-          <p class="section-desc">Click any technology pill to filter matching starred repositories.</p>
+      <!-- Education -->
+      <section id="education" class="section" aria-labelledby="edu-heading">
+        <div class="section-header">
+          <h2 id="edu-heading">Education</h2>
         </div>
 
-        <div class="skills-bento" id="skill-tree">
-          <article class="bento-card skill-group spotlight-card">
-            <h3>Languages &amp; Core</h3>
-            <div class="skill-chips">
-              <button type="button" class="skill-chip" data-skill="Java">Java 17</button>
-              <button type="button" class="skill-chip" data-skill="Python">Python</button>
-              <button type="button" class="skill-chip" data-skill="TypeScript">TypeScript</button>
-              <button type="button" class="skill-chip" data-skill="JavaScript">JavaScript</button>
-              <button type="button" class="skill-chip" data-skill="Solidity">Solidity</button>
-              <button type="button" class="skill-chip" data-skill="SQL">SQL</button>
+        <div class="entry-list">
+          <article class="entry-row">
+            <div class="entry-date">Aug 2024 – Present</div>
+            <div class="entry-content">
+              <h3>B.Tech, Computer Science Engineering</h3>
+              <p class="entry-loc">Presidency University, Bengaluru · <strong>CGPA: 7.20</strong></p>
             </div>
           </article>
 
-          <article class="bento-card skill-group spotlight-card">
-            <h3>Backend &amp; Security</h3>
-            <div class="skill-chips">
-              <button type="button" class="skill-chip" data-skill="Spring Boot">Spring Boot 3</button>
-              <button type="button" class="skill-chip" data-skill="Spring Security">Spring Security</button>
-              <button type="button" class="skill-chip" data-skill="JPA">Spring Data JPA</button>
-              <button type="button" class="skill-chip" data-skill="REST">REST APIs</button>
-              <button type="button" class="skill-chip" data-skill="Hibernate">Hibernate</button>
-              <button type="button" class="skill-chip" data-skill="WebSocket">WebSocket / STOMP</button>
+          <article class="entry-row">
+            <div class="entry-date">2021 – 2024</div>
+            <div class="entry-content">
+              <h3>Diploma, Information Science and Technology</h3>
+              <p class="entry-loc">PVP Polytechnic, Bengaluru · <strong>CGPA: 8.15</strong></p>
             </div>
           </article>
 
-          <article class="bento-card skill-group spotlight-card">
-            <h3>Databases &amp; Analytics</h3>
-            <div class="skill-chips">
-              <button type="button" class="skill-chip" data-skill="PostgreSQL">PostgreSQL</button>
-              <button type="button" class="skill-chip" data-skill="MySQL">MySQL 8.0</button>
-              <button type="button" class="skill-chip" data-skill="SQLite">SQLite</button>
-              <button type="button" class="skill-chip" data-skill="SQLAlchemy">SQLAlchemy</button>
-              <button type="button" class="skill-chip" data-skill="Streamlit">Streamlit</button>
-              <button type="button" class="skill-chip" data-skill="Plotly">Plotly</button>
-              <button type="button" class="skill-chip" data-skill="SciPy">SciPy / NumPy</button>
-            </div>
-          </article>
-
-          <article class="bento-card skill-group spotlight-card">
-            <h3>Testing, Web3 &amp; Infra</h3>
-            <div class="skill-chips">
-              <button type="button" class="skill-chip" data-skill="JUnit">JUnit 5</button>
-              <button type="button" class="skill-chip" data-skill="Mockito">Mockito</button>
-              <button type="button" class="skill-chip" data-skill="Pytest">Pytest</button>
-              <button type="button" class="skill-chip" data-skill="EIP-712">EIP-712</button>
-              <button type="button" class="skill-chip" data-skill="Hardhat">Hardhat</button>
-              <button type="button" class="skill-chip" data-skill="Docker">Docker</button>
-              <button type="button" class="skill-chip" data-skill="Kubernetes">Kubernetes</button>
-              <button type="button" class="skill-chip" data-skill="Linux">Linux</button>
-              <button type="button" class="skill-chip" data-skill="Maven">Maven</button>
-              <button type="button" class="skill-chip" data-skill="Android">Android SDK</button>
+          <article class="entry-row">
+            <div class="entry-date">High School</div>
+            <div class="entry-content">
+              <h3>Theresa Public High School</h3>
+              <p class="entry-loc">Secondary Education · <strong>87.04%</strong></p>
             </div>
           </article>
         </div>
@@ -341,91 +231,177 @@
 
       <!-- Achievements & Certifications -->
       <section id="achievements" class="section" aria-labelledby="ach-heading">
-        <div class="section-head">
-          <div>
-            <p class="kicker">04 / CREDENTIALS</p>
-            <h2 id="ach-heading">Achievements <em>&amp;</em> Certifications</h2>
-          </div>
-          <p class="section-desc">Competitive recognition, cloud AI certifications, and spoken languages.</p>
+        <div class="section-header">
+          <h2 id="ach-heading">Achievements &amp; Certifications</h2>
         </div>
 
-        <div class="ach-bento">
-          <article class="bento-card ach-hero spotlight-card">
-            <div class="ach-medal" aria-hidden="true">50</div>
-            <div>
-              <p class="mono-gold">THE PROJECT EXPO · PRESIDENCY UNIVERSITY</p>
-              <h3>Project Expo — Top 50</h3>
-              <p>Selected among the Top 50 projects at The Project Expo for practical system architecture, database modeling, and end-to-end execution.</p>
+        <div class="entry-list">
+          <article class="entry-row">
+            <div class="entry-date">Project Expo</div>
+            <div class="entry-content">
+              <h3>Top 50 — The Project Expo</h3>
+              <p class="entry-loc">Presidency University, Bengaluru</p>
+              <p class="entry-desc">Selected among the Top 50 projects at The Project Expo for practical system engineering and implementation.</p>
             </div>
           </article>
 
-          <article class="bento-card ach-item spotlight-card">
-            <p class="mono-dim">ORACLE UNIVERSITY · OCT 2025</p>
-            <h3>Oracle Cloud Infrastructure 2025 AI Foundations Associate</h3>
-            <p>Certified Associate covering OCI AI services, machine learning workflows, and generative AI foundations.</p>
+          <article class="entry-row">
+            <div class="entry-date">Oct 2025</div>
+            <div class="entry-content">
+              <h3>Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate</h3>
+              <p class="entry-loc">Oracle University</p>
+            </div>
           </article>
 
-          <article class="bento-card ach-item spotlight-card">
-            <p class="mono-dim">LABLAB.AI · APR 2026</p>
-            <h3>AI Trading Agents</h3>
-            <p>Built verifiable AI-assisted market signal and trade-intent workflows bridging Python agents with Web3 contracts.</p>
+          <article class="entry-row">
+            <div class="entry-date">Apr 2026</div>
+            <div class="entry-content">
+              <h3>AI Trading Agents</h3>
+              <p class="entry-loc">lablab.ai</p>
+            </div>
           </article>
 
-          <article class="bento-card ach-item spotlight-card">
-            <p class="mono-dim">VAULTOFCODES.IN · JUL–AUG 2025</p>
-            <h3>AI &amp; Prompt Engineering Internship</h3>
-            <p>Completed with VaultofCodes.in (Google for Education Partner) alongside Knowx Innovation's AI &amp; Data Science credential (2024).</p>
+          <article class="entry-row">
+            <div class="entry-date">Jul – Aug 2025</div>
+            <div class="entry-content">
+              <h3>AI &amp; Prompt Engineering Internship</h3>
+              <p class="entry-loc">VaultofCodes.in (Google for Education Partner)</p>
+            </div>
           </article>
 
-          <article class="bento-card ach-item spotlight-card">
-            <p class="mono-dim">SPOKEN LANGUAGES</p>
-            <h3>English · Hindi · Kannada</h3>
-            <p>All three fluent — comfortable collaborating across distributed engineering teams and relocating.</p>
+          <article class="entry-row">
+            <div class="entry-date">2024</div>
+            <div class="entry-content">
+              <h3>Artificial Intelligence and Data Science</h3>
+              <p class="entry-loc">Knowx Innovation Pvt. Ltd.</p>
+            </div>
           </article>
         </div>
       </section>
 
-      <!-- Contact Bento -->
+      <!-- Technical Skills -->
+      <section id="skills" class="section" aria-labelledby="skills-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="skills-heading">Technical Skills</h2>
+            <p class="section-sub">Click any skill to filter matching projects above.</p>
+          </div>
+        </div>
+
+        <div class="skills-table" id="skill-tree">
+          <div class="skill-row">
+            <span class="skill-cat">Languages</span>
+            <div class="skill-items">
+              <button type="button" class="skill-item" data-skill="Java">Java</button>
+              <button type="button" class="skill-item" data-skill="Python">Python</button>
+              <button type="button" class="skill-item" data-skill="JavaScript">JavaScript</button>
+              <button type="button" class="skill-item" data-skill="TypeScript">TypeScript</button>
+              <button type="button" class="skill-item" data-skill="Solidity">Solidity</button>
+              <button type="button" class="skill-item" data-skill="SQL">SQL</button>
+            </div>
+          </div>
+
+          <div class="skill-row">
+            <span class="skill-cat">Backend</span>
+            <div class="skill-items">
+              <button type="button" class="skill-item" data-skill="Spring Boot">Spring Boot</button>
+              <button type="button" class="skill-item" data-skill="Spring Security">Spring Security</button>
+              <button type="button" class="skill-item" data-skill="JPA">Spring Data JPA</button>
+              <button type="button" class="skill-item" data-skill="REST">REST APIs</button>
+              <button type="button" class="skill-item" data-skill="Hibernate">Hibernate</button>
+              <button type="button" class="skill-item" data-skill="WebSocket">WebSocket / STOMP</button>
+            </div>
+          </div>
+
+          <div class="skill-row">
+            <span class="skill-cat">Databases &amp; Data</span>
+            <div class="skill-items">
+              <button type="button" class="skill-item" data-skill="PostgreSQL">PostgreSQL</button>
+              <button type="button" class="skill-item" data-skill="MySQL">MySQL 8.0</button>
+              <button type="button" class="skill-item" data-skill="SQLite">SQLite</button>
+              <button type="button" class="skill-item" data-skill="SQLAlchemy">SQLAlchemy</button>
+              <button type="button" class="skill-item" data-skill="Streamlit">Streamlit</button>
+              <button type="button" class="skill-item" data-skill="Plotly">Plotly</button>
+            </div>
+          </div>
+
+          <div class="skill-row">
+            <span class="skill-cat">Frontend &amp; Mobile</span>
+            <div class="skill-items">
+              <button type="button" class="skill-item" data-skill="HTML5">HTML5</button>
+              <button type="button" class="skill-item" data-skill="CSS3">CSS3</button>
+              <button type="button" class="skill-item" data-skill="Thymeleaf">Thymeleaf</button>
+              <button type="button" class="skill-item" data-skill="Android">Android SDK</button>
+            </div>
+          </div>
+
+          <div class="skill-row">
+            <span class="skill-cat">Testing &amp; Tools</span>
+            <div class="skill-items">
+              <button type="button" class="skill-item" data-skill="JUnit">JUnit 5</button>
+              <button type="button" class="skill-item" data-skill="Mockito">Mockito</button>
+              <button type="button" class="skill-item" data-skill="Pytest">Pytest</button>
+              <button type="button" class="skill-item" data-skill="Git">Git</button>
+              <button type="button" class="skill-item" data-skill="Maven">Maven</button>
+              <button type="button" class="skill-item" data-skill="Linux">Linux</button>
+              <button type="button" class="skill-item" data-skill="Docker">Docker</button>
+              <button type="button" class="skill-item" data-skill="Kubernetes">Kubernetes</button>
+            </div>
+          </div>
+
+          <div class="skill-row">
+            <span class="skill-cat">Spoken Languages</span>
+            <div class="skill-items static-items">
+              <span>English (Fluent)</span>
+              <span>Hindi (Fluent)</span>
+              <span>Kannada (Fluent)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
       <section id="contact" class="section" aria-labelledby="contact-heading">
-        <article class="bento-card contact-bento spotlight-card">
-          <div class="contact-left">
-            <p class="kicker">05 / CONNECT</p>
-            <h2 id="contact-heading">Let's build <em>something</em> together.</h2>
-            <p>
-              Open to Software Engineer roles, backend &amp; data engineering internships, and full-stack collaborations. Open to relocation and flexible shifts.
-            </p>
-          </div>
-          <div class="contact-right">
-            <a href="mailto:badalkumar6362@gmail.com" class="contact-pill">
-              <span>Email</span>
-              <strong>badalkumar6362@gmail.com ↗</strong>
-            </a>
-            <a href="tel:+916362182210" class="contact-pill">
-              <span>Phone</span>
-              <strong>+91 6362182210 ↗</strong>
-            </a>
-            <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer" class="contact-pill">
-              <span>GitHub</span>
-              <strong>github.com/badal6362 ↗</strong>
-            </a>
-          </div>
-        </article>
+        <div class="section-header">
+          <h2 id="contact-heading">Contact</h2>
+        </div>
+
+        <div class="contact-grid">
+          <a href="mailto:badalkumar6362@gmail.com" class="contact-item">
+            <span class="contact-label">Email</span>
+            <strong>badalkumar6362@gmail.com</strong>
+          </a>
+          <a href="tel:+916362182210" class="contact-item">
+            <span class="contact-label">Phone</span>
+            <strong>+91 6362182210</strong>
+          </a>
+          <a href="https://github.com/badal6362?tab=stars" target="_blank" rel="noopener noreferrer" class="contact-item">
+            <span class="contact-label">Starred Repos</span>
+            <strong>github.com/badal6362?tab=stars ↗</strong>
+          </a>
+          <a href="https://github.com/badal6362?tab=repositories" target="_blank" rel="noopener noreferrer" class="contact-item">
+            <span class="contact-label">All Repositories</span>
+            <strong>github.com/badal6362?tab=repositories ↗</strong>
+          </a>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <span>Badal Kumar B · @badal6362 · Bengaluru, Karnataka</span>
-      <a href="#top">Back to top ↑</a>
+      <div class="footer-inner">
+        <span>Badal Kumar B (@badal6362) · Bengaluru, Karnataka</span>
+        <a href="#top">Back to top ↑</a>
+      </div>
     </footer>
 
-    <!-- Native Accessible Case-Study & Live GitHub Tree Inspector -->
+    <!-- Project Architecture & Live File Explorer Modal -->
     <dialog class="repo-dialog" id="project-dialog" closedby="any" aria-labelledby="dialog-title">
       <div class="dialog-shell">
         <header class="dialog-top">
           <div>
-            <p class="mono-accent" id="dialog-category">DOMAIN</p>
+            <p class="dialog-meta" id="dialog-category">DOMAIN</p>
             <h1 id="dialog-title">Repository</h1>
-            <p class="mono-dim" id="dialog-status">STARRED</p>
+            <p class="dialog-sub" id="dialog-status">STARRED</p>
           </div>
           <button type="button" id="dialog-close-btn" class="dialog-close" aria-label="Close project details" autofocus>×</button>
         </header>
@@ -434,7 +410,7 @@
           <p class="dialog-overview" id="dialog-overview"></p>
 
           <div class="dialog-section">
-            <h2>Execution Architecture</h2>
+            <h2>Execution Pipeline</h2>
             <ol class="dialog-flow" id="dialog-pipeline"></ol>
           </div>
 
@@ -445,14 +421,14 @@
             </div>
 
             <div class="dialog-section">
-              <h2>Stack &amp; Clone</h2>
+              <h2>Tech Stack &amp; Repository</h2>
               <div class="dialog-tech" id="dialog-tech"></div>
               <div class="dialog-clone">
                 <code id="dialog-clone-cmd">git clone ...</code>
-                <button type="button" id="copy-clone-btn" class="mini-action-btn">Copy</button>
+                <button type="button" id="copy-clone-btn" class="header-btn">Copy</button>
               </div>
               <div class="dialog-files-box">
-                <button type="button" id="load-files-btn" class="mini-action-btn">Load Live Repo Files ↓</button>
+                <button type="button" id="load-files-btn" class="header-btn">Load root files from GitHub</button>
                 <ul class="dialog-files" id="dialog-files"></ul>
               </div>
             </div>
@@ -460,9 +436,9 @@
         </div>
 
         <footer class="dialog-foot">
-          <button type="button" id="dialog-dismiss-btn" class="btn-ghost">Close</button>
-          <a id="dialog-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-accent">
-            Open Repository ↗
+          <button type="button" id="dialog-dismiss-btn" class="btn-secondary">Close</button>
+          <a id="dialog-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Open on GitHub ↗
           </a>
         </footer>
       </div>
@@ -471,12 +447,9 @@
     <!-- Command Menu (Ctrl+K) -->
     <dialog class="cmd-dialog" id="cmd-dialog" closedby="any" aria-labelledby="cmd-title">
       <div class="cmd-head">
-        <h1 id="cmd-title" class="visually-hidden">Quick Navigation Menu</h1>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-        </svg>
-        <input type="search" id="cmd-input" placeholder="Jump to project, copy email, sync GitHub, or switch theme..." autocomplete="off" autofocus />
-        <button type="button" id="cmd-close-btn" class="mini-action-btn">Esc</button>
+        <h1 id="cmd-title" class="visually-hidden">Quick Search</h1>
+        <input type="search" id="cmd-input" placeholder="Jump to repository, copy email, sync GitHub, or switch theme..." autocomplete="off" autofocus />
+        <button type="button" id="cmd-close-btn" class="header-btn">Esc</button>
       </div>
       <ul id="cmd-results" class="cmd-list" role="listbox" aria-label="Quick actions"></ul>
     </dialog>
